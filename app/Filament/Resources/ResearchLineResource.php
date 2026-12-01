@@ -13,7 +13,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
-class ResearchLineResource extends Resource
+class ResearchLineResource extends BaseResource
 {
     protected static ?string $model = ResearchLine::class;
     protected static ?string $navigationIcon = 'heroicon-o-beaker';

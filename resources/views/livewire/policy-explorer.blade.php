@@ -47,7 +47,7 @@
                         </div>
 
                         <div class="mt-8 pt-6 border-t border-gray-50">
-                            <a href="{{ asset('storage/' . $policy->document_file_path) }}" target="_blank"
+                            <a href="{{ asset('' . $policy->document_file_path) }}" target="_blank"
                                 class="w-full bg-rovumaBlue text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-rovumaGold transition shadow-md flex items-center justify-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                 Descarregar Regulamento (PDF)

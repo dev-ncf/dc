@@ -11,7 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class KnowledgeAreaResource extends Resource
+class KnowledgeAreaResource extends BaseResource
 {
     protected static ?string $model = KnowledgeArea::class;
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';

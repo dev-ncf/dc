@@ -59,7 +59,7 @@
                             </div>
 
                             <div class="mt-8 pt-6 border-t border-gray-50">
-                                <a href="{{ asset('storage/' . $policy->document_file_path) }}" target="_blank"
+                                <a href="{{ asset('' . $policy->document_file_path) }}" target="_blank"
                                     class="w-full bg-rovumaBlue text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-rovumaGold transition shadow-md flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path

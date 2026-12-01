@@ -13,15 +13,15 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
-class DocenteEmFormacaoResource extends Resource
+class DocenteEmFormacaoResource extends BaseResource
 {
     protected static ?string $model = DocenteEmFormacao::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
-    protected static ?string $navigationGroup = 'Configuração Académica';
-    protected static ?string $navigationLabel = 'Docentes em Formação';
-    protected static ?string $modelLabel = 'Docente em Formação';
-    protected static ?string $pluralModelLabel = 'Docentes em Formação';
+    protected static ?string $navigationGroup = 'Formação de Docentes';
+    protected static ?string $navigationLabel = 'Lista de Docentes em Formação';
+    protected static ?string $modelLabel = 'Lista de Docentes em Formação';
+    protected static ?string $pluralModelLabel = 'Lista de Docentes em Formação';
 
     public static function form(Form $form): Form
     {
@@ -33,7 +33,7 @@ class DocenteEmFormacaoResource extends Resource
                         Forms\Components\Select::make('organic_unit_id')
                             ->label('1. Unidade Orgânica')
                             ->relationship('organicUnit', 'name')
-                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->name} ({$record->sigla})")
+                            ->getOptionLabelFromRecordUsing(fn($record) => "{$record->name} ({$record->sigla})")
                             ->searchable(['name', 'sigla'])
                             ->preload()
                             ->required(),
@@ -48,6 +48,9 @@ class DocenteEmFormacaoResource extends Resource
                             ->required(),
                         Forms\Components\DatePicker::make('data_nascimento')
                             ->label('4. Data de Nascimento')
+                            ->required(),
+                        Forms\Components\TextInput::make('bi_passaporte')
+                            ->label('N.º de Bilhete de Identidade / Passaporte')
                             ->required(),
                         Forms\Components\Select::make('categoria')
                             ->label('5. Categoria')
@@ -150,13 +153,32 @@ class DocenteEmFormacaoResource extends Resource
                             ->label('21. Possui Contrato de Formação?')
                             ->inline(false)
                             ->default(false),
+                        Forms\Components\TextInput::make('provincia_estado')
+                            ->label('Província / Estado (Formação)')
+                            ->required(),
+
+                        Forms\Components\DatePicker::make('bolsa_inicio')
+                            ->label('Vigência da Bolsa (Início)'),
+
+                        Forms\Components\DatePicker::make('bolsa_fim')
+                            ->label('Vigência da Bolsa (Fim sem prorrogação)'),
+
+                        Forms\Components\Select::make('periodicidade_relatorio')
+                            ->label('Periodicidade do Relatório')
+                            ->options([
+                                'trimestral' => 'Trimestral (3 em 3 meses)',
+                                'semestral' => 'Semestral (6 em 6 meses)',
+                                'anual' => 'Anual (12 em 12 meses)',
+                            ])
+                            ->default('semestral')
+                            ->required(),
                     ]),
 
                 Forms\Components\Section::make('Estado do Curso ')
                     ->schema([
                         Forms\Components\Placeholder::make('situacao_actual')
                             ->label('24. Situação Actual da Formação (Cálculo Automático)')
-                            ->content(fn (?DocenteEmFormacao $record): string => $record ? $record->situacao_actual : 'Calculado automaticamente após salvar.'),
+                            ->content(fn(?DocenteEmFormacao $record): string => $record ? $record->situacao_actual : 'Calculado automaticamente após salvar.'),
                     ]),
             ]);
     }
@@ -171,24 +193,24 @@ class DocenteEmFormacaoResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('organicUnit.name')
                     ->label('Unidade Orgânica')
-                    ->description(fn (DocenteEmFormacao $record) => $record->organicUnit?->sigla)
+                    ->description(fn(DocenteEmFormacao $record) => $record->organicUnit?->sigla)
                     ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('curso')
                     ->label('Curso / Nível')
-                    ->description(fn (DocenteEmFormacao $record) => $record->nivel_em_curso),
+                    ->description(fn(DocenteEmFormacao $record) => $record->nivel_em_curso),
                 Tables\Columns\TextColumn::make('instituicao')
                     ->label('Instituição')
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('ano_previsao_fim')
                     ->label('Ano Previsto')
                     ->sortable(),
-                
+
                 // Item 24 destacado na Tabela
                 Tables\Columns\TextColumn::make('situacao_actual')
                     ->label('Situação Actual')
                     ->badge()
-                    ->color(fn (string $state): string => match (true) {
+                    ->color(fn(string $state): string => match (true) {
                         str_contains($state, 'Atrasada') => 'danger',
                         str_contains($state, 'este ano') => 'warning',
                         default => 'success',
@@ -211,6 +233,63 @@ class DocenteEmFormacaoResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\ViewAction::make(),
+
+                Tables\Actions\Action::make('gerarAcesso')
+                    ->label(fn(DocenteEmFormacao $record) => $record->user_id ? 'Redefinir Acesso' : 'Criar Login')
+                    ->icon('heroicon-o-key')
+                    ->color(fn(DocenteEmFormacao $record) => $record->user_id ? 'gray' : 'success')
+                    ->form([
+                        Forms\Components\TextInput::make('password')
+                            ->label('Senha Inicial')
+                            ->default(fn() => \Illuminate\Support\Str::random(10))
+                            ->required(),
+                        Forms\Components\Toggle::make('enviar_email')
+                            ->label('Enviar credenciais por e-mail ao docente')
+                            ->default(true),
+                    ])
+                    ->action(function (DocenteEmFormacao $record, array $data) {
+                        $isReset = (bool) $record->user_id;
+
+                        $user = $record->user ?? \App\Models\User::firstOrNew(['email' => $record->email]);
+                        $user->name = $record->nome_completo;
+                        $user->email = $record->email;
+                        $user->password = \Illuminate\Support\Facades\Hash::make($data['password']);
+
+                        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
+                            $user->role = $user->exists && $user->role !== 'bolsista' ? $user->role : 'bolsista';
+                        }
+                        $user->save();
+
+                        $record->update(['user_id' => $user->id]);
+
+                        if (! empty($data['enviar_email'])) {
+                            try {
+                                $user->notify(new \App\Notifications\AcessoBolsistaNotification($data['password'], $isReset));
+
+                                \Filament\Notifications\Notification::make()
+                                    ->title('Acesso configurado e e-mail enviado!')
+                                    ->body("Credenciais enviadas para {$user->email} (Senha: {$data['password']}).")
+                                    ->success()
+                                    ->persistent()
+                                    ->send();
+                            } catch (\Throwable $e) {
+                                \Filament\Notifications\Notification::make()
+                                    ->title('Login criado, mas falhou o envio do e-mail')
+                                    ->body("E-mail: {$user->email} | Senha: {$data['password']} — Erro SMTP: {$e->getMessage()}")
+                                    ->warning()
+                                    ->persistent()
+                                    ->send();
+                            }
+                        } else {
+                            \Filament\Notifications\Notification::make()
+                                ->title('Acesso configurado!')
+                                ->body("Login em /admin — E-mail: {$user->email} | Senha: {$data['password']}")
+                                ->success()
+                                ->persistent()
+                                ->send();
+                        }
+                    }),
+
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

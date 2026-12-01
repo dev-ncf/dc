@@ -18,14 +18,34 @@ class User extends Authenticatable
     use HasRoles; // Adicionar esta linha
 
     // Regra para permitir quem pode entrar no painel administrativo
-    public function canAccessPanel(Panel $panel): bool
+    // public function canAccessPanel(Panel $panel): bool
+    // {
+    //     if ($panel->getId() === 'admin') {
+    //         return $this->is_active; // Apenas usuários ativos entram
+    //     }
+    //     return true;
+    // }
+    public function docenteEmFormacao(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
-        if ($panel->getId() === 'admin') {
-            return $this->is_active; // Apenas usuários ativos entram
-        }
-        return true;
+        return $this->hasOne(DocenteEmFormacao::class, 'user_id');
     }
 
+    public function canAccessPanel(Panel $panel): bool
+    {
+        if ($panel->getId() === 'bolsista') {
+            return $this->docenteEmFormacao()->exists();
+        }
+
+        if ($panel->getId() === 'admin') {
+            // Impede que um utilizador exclusivamente bolsista entre no painel Admin
+            if ($this->docenteEmFormacao()->exists() && ($this->role ?? null) === 'bolsista') {
+                return false;
+            }
+            return true; // ou a sua regra actual de Admin/Unidade
+        }
+
+        return false;
+    }
     /**
      * The attributes that are mass assignable.
      *

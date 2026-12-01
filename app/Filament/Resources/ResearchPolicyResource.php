@@ -11,7 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class ResearchPolicyResource extends Resource
+class ResearchPolicyResource extends BaseResource
 {
     protected static ?string $model = ResearchPolicy::class;
     protected static ?string $navigationIcon = 'heroicon-o-shield-check';
@@ -57,8 +57,7 @@ class ResearchPolicyResource extends Resource
                             ->label('Documento Oficial (PDF)')
                             ->directory('policies')
                             ->acceptedFileTypes(['application/pdf'])
-                            ->required(fn (string $operation): bool => $operation === 'create')
-                            ->dehydrateStateUsing(fn ($state, ?ResearchPolicy $record) => $state ?? $record?->document_file_path)
+                            ->required(fn(string $operation): bool => $operation === 'create')
                             ->columnSpanFull(),
 
                         Forms\Components\Toggle::make('is_active')

@@ -1,99 +1,207 @@
 <div>
     <div class="max-w-7xl mx-auto px-4 py-12 md:py-16">
-        
-        <!-- HEADER DA AGENDA -->
-        <div class="mb-12 border-b border-gray-100 pb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-            <div>
-                <h2 class="text-4xl md:text-5xl font-black text-rovumaBlue uppercase tracking-tighter">Agenda Científica</h2>
-                <p class="text-rovumaGold font-bold mt-2 italic">Conferências, Palestras e Workshops da UniRovuma</p>
-            </div>
-            
-            <!-- ÁREA DE AÇÃO E FILTRO -->
-            <div class="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-                
-                <!-- BOTÃO DE SUBMISSÃO (O que foi acrescentado) -->
-                <a href="/agenda/propor-evento" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-rovumaGold text-white px-6 py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-rovumaBlue transition-all shadow-lg shadow-orange-500/20 active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    Propor Evento
-                </a>
 
-                <!-- Filtro Rápido -->
-                <div class="relative w-full sm:w-auto">
-                    <select wire:model.live="unitFilter" class="w-full appearance-none rounded-2xl border-2 border-gray-100 bg-white px-5 py-3 pr-10 text-xs font-black uppercase tracking-widest text-rovumaBlue focus:border-rovumaGold focus:ring-0 cursor-pointer shadow-sm">
-                        <option value="">Todas as Unidades</option>
-                        @foreach($units as $unit)
-                            <option value="{{ $unit->id }}">{{ $unit->sigla }}</option>
-                        @endforeach
-                    </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-rovumaGold">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"></path></svg>
-                    </div>
-                </div>
+        <!-- HEADER DA AGENDA -->
+        <div
+            class="mb-10 border-b border-gray-100 pb-8 flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
+            <div>
+                <span class="text-xs font-black uppercase tracking-[0.25em] text-rovumaGold">Portal Académico &
+                    Investigação</span>
+                <h2 class="text-4xl md:text-5xl font-black text-rovumaBlue uppercase tracking-tighter mt-1">Agenda
+                    Científica</h2>
+                <p class="text-gray-500 font-medium mt-1">Conferências, Palestras, Seminários e Atividades de Extensão
+                </p>
+            </div>
+
+            <!-- ABAS: AGENDADOS VS REALIZADOS -->
+            <div class="flex items-center gap-2 bg-gray-100 p-1.5 rounded-2xl w-full sm:w-auto">
+                <button wire:click="$set('statusFilter', 'upcoming')"
+                    class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all {{ $statusFilter === 'upcoming' ? 'bg-rovumaBlue text-white shadow-md' : 'text-gray-600 hover:text-rovumaBlue' }}">
+                    Próximos Eventos
+                </button>
+                <button wire:click="$set('statusFilter', 'completed')"
+                    class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all {{ $statusFilter === 'completed' ? 'bg-rovumaBlue text-white shadow-md' : 'text-gray-600 hover:text-rovumaBlue' }}">
+                    Eventos Realizados (Arquivo)
+                </button>
             </div>
         </div>
 
-        <!-- LISTAGEM DE EVENTOS -->
-        <div class="space-y-8">
+        <!-- FILTROS E AÇÃO -->
+        <div class="mb-10 flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:w-auto">
+                <!-- Filtro por Unidade Orgânica -->
+                <select wire:model.live="unitFilter"
+                    class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-rovumaBlue focus:border-rovumaGold focus:ring-0 shadow-sm">
+                    <option value="">Todas as Unidades Orgânicas</option>
+                    @foreach ($units as $unit)
+                        <option value="{{ $unit->id }}">{{ $unit->sigla ?? $unit->name }}</option>
+                    @endforeach
+                </select>
+
+                <!-- Filtro por Tipo de Evento -->
+                <select wire:model.live="typeFilter"
+                    class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-rovumaBlue focus:border-rovumaGold focus:ring-0 shadow-sm">
+                    <option value="">Todos os Tipos de Evento</option>
+                    <option value="Congresso">Congresso</option>
+                    <option value="Conferência">Conferência</option>
+                    <option value="Seminário">Seminário</option>
+                    <option value="Colóquio">Colóquio</option>
+                    <option value="Simpósio">Simpósio</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Palestra">Palestra</option>
+                    <option value="Mesa redonda">Mesa redonda</option>
+                    <option value="Painel">Painel</option>
+                    <option value="Jornada">Jornada</option>
+                    <option value="Fórum">Fórum</option>
+                    <option value="Olimpíada">Olimpíada</option>
+                    <option value="Feira/Exposição">Feira/Exposição</option>
+                    <option value="Mini-Curso">Mini-Curso</option>
+                    <option value="Lançamento de livro">Lançamento de livro</option>
+                    <option value="Capacitação">Capacitação</option>
+                    <option value="Aula inaugural">Aula inaugural</option>
+                </select>
+            </div>
+
+
+        </div>
+
+        <!-- LISTAGEM EM CARDS MODERNOS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @forelse($events as $event)
-                <div class="flex flex-col md:flex-row gap-8 bg-white p-6 rounded-[2.5rem] shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-500 group">
-                    
-                    <!-- BADGE DE DATA -->
-                    <div class="flex-shrink-0 w-full md:w-32 h-32 bg-rovumaBlue rounded-3xl flex flex-col items-center justify-center text-white group-hover:bg-rovumaGold transition-colors duration-500 shadow-lg">
-                        <span class="text-xs font-bold uppercase opacity-80">{{ $event->start_date->translatedFormat('M') }}</span>
-                        <span class="text-4xl font-black">{{ $event->start_date->format('d') }}</span>
-                        <span class="text-[10px] font-bold opacity-60">{{ $event->start_date->format('H:i') }}h</span>
-                    </div>
+                <div
+                    class="bg-white rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group">
 
-                    <!-- CONTEÚDO -->
-                    <div class="flex-grow">
-                        <div class="flex items-center gap-3 mb-3 text-[10px] font-black uppercase tracking-widest">
-                            <span class="bg-blue-50 text-rovumaBlue px-3 py-1 rounded-full border border-blue-100">
-                                {{ $event->organicUnit->sigla ?? 'Evento Central' }}
-                            </span>
-                            <span class="text-gray-300">|</span>
-                            <span class="text-gray-400 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5 text-rovumaGold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                {{ $event->location }}
-                            </span>
-                        </div>
+                    <!-- IMAGEM / BANNER -->
+                    <div class="relative h-48 bg-gray-100 overflow-hidden">
+                        @if ($event->featured_image)
+                            <img src="{{ asset('' . $event->featured_image) }}"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        @else
+                            <div
+                                class="w-full h-full bg-gradient-to-br from-rovumaBlue to-blue-900 flex items-center justify-center text-white/20">
+                                <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z">
+                                    </path>
+                                </svg>
+                            </div>
+                        @endif
 
-                        <h3 class="text-2xl md:text-3xl font-black text-rovumaBlue group-hover:text-rovumaGold transition-colors uppercase tracking-tight leading-tight">
-                            {{ $event->title }}
-                        </h3>
+                        <!-- Badge de Estado (Realizado vs Agendado) -->
+                        <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+                            @if ($event->is_completed)
+                                <span
+                                    class="bg-emerald-600 text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow">Realizado</span>
+                            @else
+                                <span
+                                    class="bg-rovumaBlue text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow">Agendado</span>
+                            @endif
 
-                        <div class="mt-4 text-gray-600 text-sm leading-relaxed line-clamp-2 italic">
-                            {!! strip_tags($event->description) !!}
-                        </div>
-
-                        <div class="mt-8 flex flex-wrap items-center gap-6">
-                            <a href="/evento/{{ $event->slug }}" class="text-[11px] font-black text-rovumaBlue uppercase border-b-2 border-rovumaGold pb-0.5 hover:text-rovumaGold transition">
-                                Detalhes e Programa &rarr;
-                            </a>
-                            
-                            @if($event->registration_url)
-                                <a href="{{ $event->registration_url }}" target="_blank" class="bg-rovumaBlue text-white px-6 py-2.5 rounded-xl text-[10px] font-black uppercase hover:bg-rovumaGold transition shadow-md">
-                                    Inscrever-se Agora
-                                </a>
+                            @if ($event->modality)
+                                <span
+                                    class="bg-white/90 backdrop-blur text-rovumaBlue text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow">
+                                    {{ $event->modality }}
+                                </span>
                             @endif
                         </div>
+
+                        <!-- Data Formato Miniatura -->
+                        <div
+                            class="absolute bottom-4 right-4 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl text-center shadow-lg">
+                            <span
+                                class="block text-[10px] font-black uppercase text-rovumaGold leading-none">{{ $event->start_date->translatedFormat('M') }}</span>
+                            <span
+                                class="block text-xl font-black text-rovumaBlue leading-tight">{{ $event->start_date->format('d') }}</span>
+                        </div>
                     </div>
 
-                    <!-- IMAGEM -->
-                    @if($event->featured_image)
-                        <div class="hidden lg:block w-56 h-48 rounded-3xl overflow-hidden shrink-0 shadow-inner">
-                            <img src="{{ asset('' . $event->featured_image) }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <!-- CONTEÚDO DO CARD -->
+                    <div class="p-6 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-[10px] font-black uppercase text-gray-400 mb-2">
+                                <span class="text-rovumaGold">{{ $event->organicUnit->sigla ?? 'CENTRAL' }}</span>
+                                <span>•</span>
+                                <span>{{ $event->event_type ?? 'Evento' }}</span>
+                                @if ($event->scope)
+                                    <span>•</span>
+                                    <span>{{ $event->scope }}</span>
+                                @endif
+                            </div>
+
+                            <h3
+                                class="text-xl font-black text-rovumaBlue group-hover:text-rovumaGold transition-colors leading-tight line-clamp-2">
+                                <a href="{{ route('event.show', $event->slug) }}">
+                                    {{ $event->title }}
+                                </a>
+                            </h3>
+
+                            <!-- Localização ou Formato Online -->
+                            <div class="mt-4 flex items-center gap-2 text-xs font-semibold text-gray-500">
+                                @if ($event->modality === 'Online')
+                                    <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z">
+                                        </path>
+                                    </svg>
+                                    <span class="truncate">Transmissão Virtual / Online</span>
+                                @else
+                                    <svg class="w-4 h-4 text-rovumaGold shrink-0" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
+                                        </path>
+                                    </svg>
+                                    <span class="truncate">{{ $event->location ?? 'UniRovuma' }}</span>
+                                @endif
+                            </div>
                         </div>
-                    @endif
+
+                        <!-- INDICADORES NUMÉRICOS DE PARTICIPAÇÃO -->
+                        @php
+                            $docentesCount = is_array($event->professors) ? count($event->professors) : 0;
+                            $estudantesCount = is_array($event->students) ? count($event->students) : 0;
+                            $ctaCount = is_array($event->staff_cta) ? count($event->staff_cta) : 0;
+                            $totalMembros = $docentesCount + $estudantesCount + $ctaCount;
+                        @endphp
+
+                        <div
+                            class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-gray-400">
+                            @if ($totalMembros > 0)
+                                <div class="flex items-center gap-3">
+                                    @if ($docentesCount > 0)
+                                        <span title="{{ $docentesCount }} Docentes">🎓 {{ $docentesCount }}</span>
+                                    @endif
+                                    @if ($estudantesCount > 0)
+                                        <span title="{{ $estudantesCount }} Estudantes">👥
+                                            {{ $estudantesCount }}</span>
+                                    @endif
+                                    @if ($ctaCount > 0)
+                                        <span title="{{ $ctaCount }} Membros CTA">💼 {{ $ctaCount }}</span>
+                                    @endif
+                                </div>
+                            @else
+                                <span class="text-[11px] text-gray-400 italic">UniRovuma</span>
+                            @endif
+
+                            <a href="{{ route('event.show', $event->slug) }}"
+                                class="text-rovumaBlue font-black uppercase text-[11px] hover:text-rovumaGold transition">
+                                Ver Detalhes &rarr;
+                            </a>
+                        </div>
+                    </div>
                 </div>
             @empty
-                <div class="text-center py-24 bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-200">
-                    <img src="{{ asset('images/calendary.png') }}" class="w-40 mx-auto opacity-40 mb-6">
-                    <p class="text-gray-400 font-bold uppercase tracking-widest">Nenhum evento agendado para este período.</p>
-                    <a href="/agenda/propor-evento" class="mt-4 inline-block text-rovumaGold font-black uppercase text-xs hover:underline">Seja o primeiro a propor um evento &rarr;</a>
+                <div
+                    class="col-span-full py-20 text-center bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+                    <p class="text-gray-400 font-bold uppercase tracking-wider text-sm">Nenhum evento encontrado para os
+                        critérios selecionados.</p>
                 </div>
             @endforelse
+        </div>
+
+        <div class="mt-12">
+            {{ $events->links() }}
         </div>
     </div>
 </div>

@@ -11,7 +11,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-class ResearchProjectResource extends Resource
+class ResearchProjectResource extends BaseResource
 {
     protected static ?string $model = ResearchProject::class;
     protected static ?string $navigationIcon = 'heroicon-o-beaker';

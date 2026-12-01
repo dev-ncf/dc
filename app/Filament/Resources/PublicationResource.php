@@ -3,9 +3,11 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PublicationResource\Pages;
+use App\Models\Collection;
+use App\Models\Community;
 use App\Models\Course;
-use App\Models\DocumentType;
 use App\Models\Publication;
+use App\Models\SubCommunity;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -15,14 +17,27 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
-class PublicationResource extends Resource
+class PublicationResource extends BaseResource
 {
     protected static ?string $model = Publication::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
     protected static ?string $navigationGroup = 'Produção Científica';
-    protected static ?string $label = 'Publicação / Obra';
+    protected static ?string $label = 'Publicação';
     protected static ?string $pluralLabel = 'Publicações e Obras';
+
+    /**
+     * Auxiliar para identificar o nome da colecção selecionada
+     */
+    protected static function selectedCollectionName(Get $get): string
+    {
+        $collectionId = $get('collection_id');
+        if (! $collectionId) {
+            return '';
+        }
+
+        return strtolower(Collection::find($collectionId)?->name ?? '');
+    }
 
     public static function form(Form $form): Form
     {
@@ -31,13 +46,13 @@ class PublicationResource extends Resource
                 ->tabs([
 
                     // ==========================================
-                    // ABA 1: IDENTIFICAÇÃO BÁSICA E TIPO
+                    // ABA 1: IDENTIFICAÇÃO E ENQUADRAMENTO (3 NÍVEIS)
                     // ==========================================
-                    Forms\Components\Tabs\Tab::make('1. Identificação da Obra')
+                    Forms\Components\Tabs\Tab::make('Identificação da Obra')
                         ->icon('heroicon-o-identification')
                         ->schema([
                             Forms\Components\TextInput::make('title')
-                                ->label('Título do Trabalho / Artigo / Obra')
+                                ->label('Título do Trabalho / Artigo / Documento')
                                 ->required()
                                 ->columnSpanFull()
                                 ->live(onBlur: true)
@@ -49,24 +64,112 @@ class PublicationResource extends Resource
                                 ->dehydrated()
                                 ->required(),
 
-                            // Tipo de Documento com live() para alternar os campos das outras abas
-                            Forms\Components\Select::make('document_type_id')
-                                ->label('Tipo de Documento')
-                                ->relationship('documentType', 'name')
+                            // NÍVEL 1: COMUNIDADE
+                            Forms\Components\Select::make('community_id')
+                                ->label('1. Comunidade (Unidade / Normativos)')
+                                ->options(fn () => Community::orderBy('number')->pluck('name', 'id'))
                                 ->searchable()
                                 ->preload()
                                 ->live()
+                                ->afterStateUpdated(function ($state, Set $set) {
+                                    $set('sub_community_id', null);
+                                    $set('collection_id', null);
+                                    $set('document_type_id', null);
+
+                                    // Sincroniza automaticamente a Unidade Orgânica na Aba 2
+                                    $community = Community::find($state);
+                                    $set('organic_unit_id', $community?->organic_unit_id);
+                                    $set('course_id', null);
+                                })
                                 ->required(),
+
+                            // NÍVEL 2: SUB-COMUNIDADE (Oculta se for Documentos normativos)
+                            Forms\Components\Select::make('sub_community_id')
+                                ->label('2. Sub-comunidade')
+                                ->options(function (Get $get) {
+                                    $communityId = $get('community_id');
+                                    if (! $communityId) {
+                                        return [];
+                                    }
+
+                                    return SubCommunity::where('community_id', $communityId)
+                                        ->orderBy('sort_order')
+                                        ->pluck('name', 'id');
+                                })
+                                ->live()
+                                ->hidden(function (Get $get) {
+                                    $communityId = $get('community_id');
+                                    if (! $communityId) {
+                                        return true;
+                                    }
+
+                                    return ! Community::find($communityId)?->has_subcommunities;
+                                })
+                                ->required(function (Get $get) {
+                                    $communityId = $get('community_id');
+                                    return (bool) Community::find($communityId)?->has_subcommunities;
+                                })
+                                ->afterStateUpdated(function (Set $set) {
+                                    $set('collection_id', null);
+                                    $set('document_type_id', null);
+                                }),
+
+                            // NÍVEL 3: COLECÇÃO
+                            Forms\Components\Select::make('collection_id')
+                                ->label('3. Colecção (Tipo de Produto)')
+                                ->options(function (Get $get) {
+                                    $communityId = $get('community_id');
+                                    if (! $communityId) {
+                                        return [];
+                                    }
+
+                                    $community = Community::find($communityId);
+                                    if (! $community) {
+                                        return [];
+                                    }
+
+                                    if (! $community->has_subcommunities) {
+                                        return Collection::where('community_id', $communityId)
+                                            ->whereNull('sub_community_id')
+                                            ->orderBy('sort_order')
+                                            ->pluck('name', 'id');
+                                    }
+
+                                    $subId = $get('sub_community_id');
+                                    if (! $subId) {
+                                        return [];
+                                    }
+
+                                    return Collection::where('sub_community_id', $subId)
+                                        ->orderBy('sort_order')
+                                        ->pluck('name', 'id');
+                                })
+                                ->live()
+                                ->disabled(fn (Get $get) => ! $get('community_id'))
+                                ->afterStateUpdated(function ($state, Set $set) {
+                                    // Mantém document_type_id sincronizado por retrocompatibilidade
+                                    $collection = Collection::find($state);
+                                    $set('document_type_id', $collection?->document_type_id);
+                                })
+                                ->required(),
+
+                            // Mantido oculto e sincronizado com a Colecção
+                            Forms\Components\Hidden::make('document_type_id')
+                                ->dehydrated(),
 
                             Forms\Components\Select::make('knowledge_area_id')
                                 ->label('Área Científica')
                                 ->relationship('knowledgeArea', 'name')
                                 ->searchable()
                                 ->preload()
-                                ->required(),
+                                ->required(function (Get $get) {
+                                    // Opcional para Documentos Normativos
+                                    $community = Community::find($get('community_id'));
+                                    return $community?->has_subcommunities ?? true;
+                                }),
 
                             Forms\Components\TextInput::make('publication_year')
-                                ->label('Ano de Publicação / Defesa')
+                                ->label('Ano de Publicação')
                                 ->numeric()
                                 ->default(now()->year)
                                 ->required(),
@@ -80,12 +183,12 @@ class PublicationResource extends Resource
                     // ==========================================
                     // ABA 2: AUTORIA E VÍNCULO ACADÉMICO
                     // ==========================================
-                    Forms\Components\Tabs\Tab::make('2. Autoria e Vínculo')
+                    Forms\Components\Tabs\Tab::make('Autoria e Vínculo')
                         ->icon('heroicon-o-user-group')
                         ->schema([
                             Forms\Components\TextInput::make('author_name')
-                                ->label('Nome do Autor Principal')
-                                ->placeholder('Ex: Macuácua, Alberto')
+                                ->label('Nome do Autor Principal / Órgão Emissor')
+                                ->placeholder('Ex: Macuácua, Alberto (ou Reitoria / Conselho Universitário)')
                                 ->required(),
 
                             Forms\Components\Select::make('author_degree')
@@ -98,33 +201,35 @@ class PublicationResource extends Resource
                                     'Outro' => 'Outro',
                                 ])
                                 ->default('Licenciatura')
-                                ->required(),
+                                ->hidden(fn (Get $get) => Community::find($get('community_id'))?->has_subcommunities === false)
+                                ->required(fn (Get $get) => Community::find($get('community_id'))?->has_subcommunities !== false),
 
                             Forms\Components\TextInput::make('advisor_name')
-                                ->label('Orientador (se aplicável para teses/monografias)'),
+                                ->label('Orientador (aplicável para Monografias, Dissertações e Teses)')
+                                ->hidden(fn (Get $get) => Community::find($get('community_id'))?->has_subcommunities === false),
 
                             Forms\Components\Select::make('organic_unit_id')
-                                ->label('Faculdade / Extensão (UniRovuma)')
+                                ->label('Unidade Orgânica')
                                 ->relationship('organicUnit', 'name')
                                 ->searchable()
                                 ->preload()
                                 ->live()
                                 ->nullable()
-                                ->helperText('Opcional para publicações externas de docentes.'),
+                                ->helperText('Preenchido automaticamente pela Comunidade, quando aplicável.'),
 
                             Forms\Components\Select::make('course_id')
                                 ->label('Curso / Departamento')
                                 ->options(fn (Get $get) => Course::where('organic_unit_id', $get('organic_unit_id'))->pluck('name', 'id'))
                                 ->searchable()
                                 ->preload()
-                                ->hidden(fn (Get $get) => !$get('organic_unit_id'))
+                                ->hidden(fn (Get $get) => ! $get('organic_unit_id'))
                                 ->nullable(),
                         ])->columns(2),
 
                     // ==========================================
                     // ABA 3: METADADOS ESPECÍFICOS (Tabelas 7.1, 7.2 e 7.3)
                     // ==========================================
-                    Forms\Components\Tabs\Tab::make('3. Indexação e Veiculação')
+                    Forms\Components\Tabs\Tab::make('Indexação e Veiculação')
                         ->icon('heroicon-o-globe-alt')
                         ->schema([
                             Forms\Components\TextInput::make('publication_country')
@@ -141,49 +246,52 @@ class PublicationResource extends Resource
                                 ->label('Número DOI')
                                 ->placeholder('Ex: 10.xxxx/xxxxx'),
 
-                            // --- SEÇÃO CONDICIONAL: ARTIGO CIENTÍFICO (Tabela 7.3) ---
+                            // --- ARTIGO CIENTÍFICO ---
                             Forms\Components\Section::make('Metadados da Revista Científica (Tabela 7.3)')
                                 ->icon('heroicon-o-newspaper')
-                                ->visible(function (Get $get) {
-                                    $type = DocumentType::find($get('document_type_id'));
-                                    return $type && str_contains(strtolower($type->name), 'artigo');
-                                })
+                                ->visible(fn (Get $get) => str_contains(static::selectedCollectionName($get), 'artigo'))
                                 ->schema([
                                     Forms\Components\TextInput::make('journal_name')
                                         ->label('Nome da Revista')
-                                        ->required(fn (Get $get) => str_contains(strtolower(DocumentType::find($get('document_type_id'))?->name ?? ''), 'artigo')),
+                                        ->required(fn (Get $get) => str_contains(static::selectedCollectionName($get), 'artigo')),
 
                                     Forms\Components\TextInput::make('volume_issue')
                                         ->label('Edição e Ano de Publicação (Volume / N.º / Páginas)')
                                         ->placeholder('Ex: Vol. 3, N.º 1, pp. 15-28 (2025)')
-                                        ->required(fn (Get $get) => str_contains(strtolower(DocumentType::find($get('document_type_id'))?->name ?? ''), 'artigo')),
+                                        ->required(fn (Get $get) => str_contains(static::selectedCollectionName($get), 'artigo')),
 
                                     Forms\Components\TextInput::make('issn')
                                         ->label('Número de ISSN')
                                         ->placeholder('Ex: 2410-1234'),
                                 ])->columns(3),
 
-                            // --- SEÇÃO CONDICIONAL: CAPÍTULO DE LIVRO (Tabela 7.2) ---
+                            // --- CAPÍTULO DE LIVRO ---
                             Forms\Components\Section::make('Metadados da Obra Coletiva (Tabela 7.2)')
                                 ->icon('heroicon-o-bookmark')
                                 ->visible(function (Get $get) {
-                                    $type = DocumentType::find($get('document_type_id'));
-                                    return $type && (str_contains(strtolower($type->name), 'capítulo') || str_contains(strtolower($type->name), 'capitulo'));
+                                    $name = static::selectedCollectionName($get);
+                                    return str_contains($name, 'capítulo') || str_contains($name, 'capitulo');
                                 })
                                 ->schema([
                                     Forms\Components\TextInput::make('book_title')
                                         ->label('Título do Livro Mãe (Onde saiu o capítulo)')
                                         ->columnSpanFull()
-                                        ->required(fn (Get $get) => str_contains(strtolower(DocumentType::find($get('document_type_id'))?->name ?? ''), 'capítulo')),
+                                        ->required(function (Get $get) {
+                                            $name = static::selectedCollectionName($get);
+                                            return str_contains($name, 'capítulo') || str_contains($name, 'capitulo');
+                                        }),
                                 ]),
 
-                            // --- SEÇÃO CONDICIONAL: LIVROS E CAPÍTULOS (Tabelas 7.1 e 7.2) ---
-                            Forms\Components\Section::make('Editora e ISBN (Livros e Capítulos)')
+                            // --- LIVROS, MANUAIS E CAPÍTULOS ---
+                            Forms\Components\Section::make('Editora e ISBN (Livros, Manuais e Capítulos)')
                                 ->icon('heroicon-o-book-open')
                                 ->visible(function (Get $get) {
-                                    $type = DocumentType::find($get('document_type_id'));
-                                    $name = strtolower($type?->name ?? '');
-                                    return $type && (str_contains($name, 'livro') || str_contains($name, 'capítulo') || str_contains($name, 'capitulo'));
+                                    $name = static::selectedCollectionName($get);
+                                    return str_contains($name, 'livro')
+                                        || str_contains($name, 'manual')
+                                        || str_contains($name, 'manuais')
+                                        || str_contains($name, 'capítulo')
+                                        || str_contains($name, 'capitulo');
                                 })
                                 ->schema([
                                     Forms\Components\TextInput::make('publisher')
@@ -199,11 +307,11 @@ class PublicationResource extends Resource
                     // ==========================================
                     // ABA 4: RESUMO, FICHEIRO E ESTADO
                     // ==========================================
-                    Forms\Components\Tabs\Tab::make('4. Conteúdo e Ficheiro')
+                    Forms\Components\Tabs\Tab::make('Conteúdo e Ficheiro')
                         ->icon('heroicon-o-arrow-up-tray')
                         ->schema([
                             Forms\Components\Textarea::make('abstract')
-                                ->label('Resumo Académico')
+                                ->label('Resumo / Descrição')
                                 ->rows(5)
                                 ->required()
                                 ->columnSpanFull(),
@@ -232,7 +340,7 @@ class PublicationResource extends Resource
                                 ->required(),
                         ])->columns(3),
 
-                ])->columnSpanFull()
+                ])->columnSpanFull(),
         ]);
     }
 
@@ -251,8 +359,19 @@ class PublicationResource extends Resource
                     ->description(fn (Publication $record): string => $record->author_degree ?? 'Não especificado')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('documentType.name')
-                    ->label('Tipo')
+                Tables\Columns\TextColumn::make('community.name')
+                    ->label('Comunidade')
+                    ->limit(25)
+                    ->tooltip(fn (Publication $record): string => $record->community?->name ?? '')
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('subCommunity.name')
+                    ->label('Sub-comunidade')
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('collection.name')
+                    ->label('Colecção')
                     ->badge()
                     ->color('info')
                     ->sortable(),
@@ -260,24 +379,6 @@ class PublicationResource extends Resource
                 Tables\Columns\TextColumn::make('publication_year')
                     ->label('Ano')
                     ->sortable(),
-
-                Tables\Columns\TextColumn::make('organicUnit.sigla')
-                    ->label('Unidade')
-                    ->badge()
-                    ->color('gray')
-                    ->toggleable(),
-
-                // Mostra a revista ou livro mãe se existir
-                Tables\Columns\TextColumn::make('veiculacao')
-                    ->label('Veiculação')
-                    ->state(function (Publication $record): string {
-                        if ($record->journal_name) return "Revista: {$record->journal_name}";
-                        if ($record->book_title) return "Livro: {$record->book_title}";
-                        if ($record->publisher) return "Editora: {$record->publisher}";
-                        return 'Institucional';
-                    })
-                    ->limit(25)
-                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('status')
                     ->label('Estado')
@@ -292,16 +393,30 @@ class PublicationResource extends Resource
                         'rejected' => 'Rejeitado',
                         default => 'Pendente',
                     }),
-
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Submetido em')
-                    ->dateTime('d/m/Y H:i')
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('document_type_id')
-                    ->relationship('documentType', 'name')
-                    ->label('Filtrar por Tipo de Documento'),
+                Tables\Filters\SelectFilter::make('community_id')
+                    ->label('Comunidade')
+                    ->options(fn () => Community::orderBy('number')->pluck('name', 'id'))
+                    ->searchable(),
+
+                Tables\Filters\SelectFilter::make('sub_community_id')
+                    ->label('Sub-comunidade')
+                    ->options(fn () => SubCommunity::select('name')->distinct()->pluck('name', 'name')->toArray())
+                    ->query(function ($query, array $data) {
+                        if (! empty($data['value'])) {
+                            $query->whereHas('subCommunity', fn ($q) => $q->where('name', $data['value']));
+                        }
+                    }),
+
+                Tables\Filters\SelectFilter::make('collection_name')
+                    ->label('Colecção')
+                    ->options(fn () => Collection::select('name')->distinct()->pluck('name', 'name')->toArray())
+                    ->query(function ($query, array $data) {
+                        if (! empty($data['value'])) {
+                            $query->whereHas('collection', fn ($q) => $q->where('name', $data['value']));
+                        }
+                    }),
 
                 Tables\Filters\SelectFilter::make('status')
                     ->label('Estado de Validação')
@@ -313,14 +428,9 @@ class PublicationResource extends Resource
 
                 Tables\Filters\SelectFilter::make('publication_year')
                     ->label('Ano de Publicação')
-                    ->options(fn () => Publication::distinct()->pluck('publication_year', 'publication_year')->toArray()),
-
-                Tables\Filters\SelectFilter::make('organic_unit_id')
-                    ->relationship('organicUnit', 'name')
-                    ->label('Faculdade / Extensão'),
+                    ->options(fn () => Publication::distinct()->orderByDesc('publication_year')->pluck('publication_year', 'publication_year')->toArray()),
             ])
             ->actions([
-                // Ação rápida: Aprovar
                 Tables\Actions\Action::make('aprovar')
                     ->label('Aprovar')
                     ->icon('heroicon-o-check-circle')
@@ -329,7 +439,6 @@ class PublicationResource extends Resource
                     ->requiresConfirmation()
                     ->visible(fn (Publication $record): bool => $record->status !== 'approved'),
 
-                // Ação rápida: Rejeitar
                 Tables\Actions\Action::make('rejeitar')
                     ->label('Rejeitar')
                     ->icon('heroicon-o-x-circle')

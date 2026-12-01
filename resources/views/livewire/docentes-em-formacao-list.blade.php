@@ -1,131 +1,288 @@
-<div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-        <!-- Cabeçalho -->
-        <div class="mb-8 border-b border-gray-200 pb-5">
-            <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">
+    <!-- CABEÇALHO E FILTROS -->
+    <div class="mb-8 border-b border-gray-200 pb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div>
+            <span class="text-xs font-black uppercase tracking-widest text-rovumaGold">Plano de Capacitação Institucional</span>
+            <h1 class="text-3xl font-black text-rovumaBlue uppercase tracking-tight mt-1">
                 Docentes em Formação
             </h1>
-            <p class="mt-2 text-sm text-gray-600">
-                Direcção Científica — Acompanhamento do Plano de Capacitação do Corpo Docente da Universidade Rovuma.
+            <p class="text-sm text-gray-500 font-medium mt-1">
+                Indicadores em tempo real da Direcção Científica — UniRovuma.
             </p>
         </div>
 
-        <!-- Barra de Pesquisa e Filtros -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 bg-gray-50 p-4 rounded-xl border border-gray-200">
-            <!-- Campo de Pesquisa -->
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Pesquisar</label>
-                <input type="text" wire:model.live.debounce.300ms="search"
-                    placeholder="Nome do docente, curso ou universidade..."
-                    class="w-full text-sm rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500 shadow-sm">
+        <!-- FILTROS COM WIRE:MODEL.LIVE -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto items-center">
+            
+            <!-- Loading Indicator -->
+            <div wire:loading class="text-xs font-bold text-rovumaGold animate-pulse">
+                A atualizar dados...
             </div>
 
-            <!-- Filtro: Unidade Orgânica -->
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Unidade Orgânica</label>
-                <select wire:model.live="selectedUnit"
-                    class="w-full text-sm rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500 shadow-sm">
-                    <option value="">Todas as Unidades</option>
-                    @foreach ($unidades as $unidade)
-                        <option value="{{ $unidade->id }}">{{ $unidade->name }} ({{ $unidade->sigla }})</option>
-                    @endforeach
-                </select>
-            </div>
+            <!-- Filtro Unidade -->
+            <select wire:model.live="selectedUnit"
+                class="w-full sm:w-auto rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-rovumaBlue focus:border-rovumaGold focus:ring-0 shadow-sm cursor-pointer">
+                <option value="">Todas as Unidades Orgânicas</option>
+                @foreach ($unidades as $unidade)
+                    <option value="{{ $unidade->id }}">{{ $unidade->sigla ?? $unidade->name }}</option>
+                @endforeach
+            </select>
 
-            <!-- Filtro: Nível -->
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nível de Formação</label>
-                <select wire:model.live="selectedLevel"
-                    class="w-full text-sm rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500 shadow-sm">
-                    <option value="">Todos os Níveis</option>
-                    <option value="Mestrado">Mestrado</option>
-                    <option value="Doutorado">Doutorado</option>
-                    <option value="Pós-doutorado">Pós-doutorado</option>
-                </select>
-            </div>
-        </div>
+            <!-- Filtro Ano -->
+            <select wire:model.live="selectedYear"
+                class="w-full sm:w-auto rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-rovumaBlue focus:border-rovumaGold focus:ring-0 shadow-sm cursor-pointer">
+                <option value="">Todos os Anos de Início</option>
+                @foreach ($anosDisponiveis as $ano)
+                    <option value="{{ $ano }}">{{ $ano }}</option>
+                @endforeach
+            </select>
 
-        <!-- Loading Indicator -->
-        <div wire:loading class="w-full text-center py-4 text-blue-600 font-medium text-sm">
-            A carregar dados...
-        </div>
-
-        <!-- Listagem em Grelha (Cards) -->
-        <div wire:loading.remove class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @forelse($docentes as $docente)
-                <div
-                    class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow-md transition">
-                    <div class="p-5">
-
-                        <!-- Unidade & Categoria -->
-                        <div class="flex items-center justify-between text-xs text-gray-500 mb-2">
-                            <span
-                                class="inline-flex items-center px-2 py-0.5 rounded font-medium bg-gray-100 text-gray-800">
-                                {{ $docente->organicUnit?->sigla ?? 'Sem Unidade' }}
-                            </span>
-                            <span>{{ $docente->categoria }}</span>
-                        </div>
-
-                        <!-- Nome do Docente -->
-                        <h3 class="text-base font-semibold text-gray-900 line-clamp-1 mb-1"
-                            title="{{ $docente->nome_completo }}">
-                            {{ $docente->nome_completo }}
-                        </h3>
-                        <p class="text-xs text-gray-500 mb-4">{{ $docente->organicUnit?->name }}</p>
-
-                        <!-- Detalhes do Curso -->
-                        <div class="space-y-2 text-sm border-t border-gray-100 pt-3">
-                            <div>
-                                <span class="text-xs text-gray-400 block">Formação em Curso</span>
-                                <span class="font-medium text-gray-800">{{ $docente->nivel_em_curso }}:
-                                    {{ $docente->curso }}</span>
-                            </div>
-                            <div>
-                                <span class="text-xs text-gray-400 block">Instituição</span>
-                                <span class="text-gray-700">{{ $docente->instituicao }} ({{ $docente->cidade }},
-                                    {{ $docente->pais }})</span>
-                            </div>
-                            <div class="flex justify-between text-xs text-gray-500 pt-1">
-                                <span>Início: <strong>{{ $docente->ano_inicio }}</strong></span>
-                                <span>Previsão: <strong>{{ $docente->ano_previsao_fim }}</strong></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Rodapé com Situação Actual (Item 24) -->
-                    <div
-                        class="px-5 py-3 border-t border-gray-100 bg-gray-50 rounded-b-xl flex items-center justify-between">
-                        <span class="text-xs text-gray-500 font-medium">Situação:</span>
-
-                        @php
-                            $isAtrasado = str_contains($docente->situacao_actual, 'Atrasada');
-                            $isCorrente = str_contains($docente->situacao_actual, 'este ano');
-                        @endphp
-
-                        <span
-                            class="text-xs px-2.5 py-1 rounded-full font-semibold {{ $isAtrasado ? 'bg-red-100 text-red-700' : ($isCorrente ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700') }}">
-                            {{ $docente->situacao_actual }}
-                        </span>
-                    </div>
-                </div>
-            @empty
-                <div class="col-span-full text-center py-12 bg-white rounded-xl border border-dashed border-gray-300">
-                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <h3 class="mt-2 text-sm font-semibold text-gray-900">Nenhum registo encontrado</h3>
-                    <p class="mt-1 text-sm text-gray-500">Tente ajustar a sua pesquisa ou os filtros aplicados.</p>
-                </div>
-            @endforelse
-        </div>
-
-        <!-- Paginação -->
-        <div class="mt-8">
-            {{ $docentes->links() }}
+            @if($selectedUnit || $selectedYear)
+                <button wire:click="$set('selectedUnit', ''); $set('selectedYear', '');"
+                    class="text-xs font-bold text-red-500 hover:text-red-700 underline px-2 py-1">
+                    Limpar
+                </button>
+            @endif
         </div>
     </div>
+
+    <!-- CARDS DE MÉTRICAS (KPIs) -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-10">
+        <!-- Total -->
+        <div class="bg-rovumaBlue text-white p-6 rounded-3xl shadow-lg relative overflow-hidden">
+            <span class="text-xs font-bold uppercase tracking-wider text-rovumaGold block">Total Docentes</span>
+            <span class="text-4xl md:text-5xl font-black mt-2 block">{{ $totalDocentes }}</span>
+            <span class="text-[11px] text-white/70 mt-1 block">Registos encontrados</span>
+        </div>
+
+        <!-- Mestrado -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200 flex flex-col justify-between">
+            <div>
+                <span class="text-xs font-black uppercase tracking-wider text-gray-400 block">Mestrado</span>
+                <span class="text-4xl font-black text-rovumaGold mt-2 block">{{ $mestrado }}</span>
+            </div>
+            <div class="mt-3 text-[11px] font-bold text-gray-500">
+                {{ $totalDocentes > 0 ? round(($mestrado / $totalDocentes) * 100, 1) : 0 }}% do total
+            </div>
+        </div>
+
+        <!-- Doutoramento -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200 flex flex-col justify-between">
+            <div>
+                <span class="text-xs font-black uppercase tracking-wider text-gray-400 block">Doutoramento</span>
+                <span class="text-4xl font-black text-rovumaBlue mt-2 block">{{ $doutoramento }}</span>
+            </div>
+            <div class="mt-3 text-[11px] font-bold text-gray-500">
+                {{ $totalDocentes > 0 ? round(($doutoramento / $totalDocentes) * 100, 1) : 0 }}% do total
+            </div>
+        </div>
+
+        <!-- Pós-Doutoramento -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200 flex flex-col justify-between">
+            <div>
+                <span class="text-xs font-black uppercase tracking-wider text-gray-400 block">Pós-Doutoramento</span>
+                <span class="text-4xl font-black text-gray-700 mt-2 block">{{ $posDoutorado }}</span>
+            </div>
+            <div class="mt-3 text-[11px] font-bold text-gray-500">
+                {{ $totalDocentes > 0 ? round(($posDoutorado / $totalDocentes) * 100, 1) : 0 }}% do total
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL DE GRÁFICOS (com wire:ignore nos containers do canvas) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+
+        <!-- Coluna Esquerda: Nível de Formação (Percentual) e Cronograma (5 Colunas) -->
+        <div class="lg:col-span-5 space-y-8">
+            
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
+                <h3 class="text-sm font-black uppercase tracking-wider text-rovumaBlue mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rovumaGold"></span>
+                    Nível de Formação (%)
+                </h3>
+                
+                <!-- wire:ignore para o Livewire não destruir o canvas do Chart.js -->
+                <div class="h-64 relative" wire:ignore>
+                    <canvas id="chartNivel"></canvas>
+                </div>
+            </div>
+
+            
+
+        </div>
+
+        <!-- Coluna Direita: Pizza por Género e Destinos (7 Colunas) -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-3xl shadow-sm border border-gray-200 flex flex-col justify-between">
+            <div>
+                <h3 class="text-sm font-black uppercase tracking-wider text-rovumaBlue mb-6 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rovumaBlue"></span>
+                    Distribuição por Género
+                </h3>
+
+                <!-- wire:ignore para o Livewire não destruir o canvas do Chart.js -->
+                <div class="h-80 relative" wire:ignore>
+                    <canvas id="chartGenero"></canvas>
+                </div>
+            </div>
+
+            <!-- Destinos: Dentro (Moçambique) vs Fora -->
+            <div class="mt-8 pt-6 border-t border-gray-100">
+                <span class="text-xs font-black uppercase tracking-wider text-gray-400 block mb-3">Local de Formação</span>
+
+                @php
+                    $dentro = 0;
+                    $fora = 0;
+                    foreach ($porPais as $pais) {
+                        $nomePais = mb_strtolower(trim($pais->label ?? ''), 'UTF-8');
+                        if ($nomePais === 'moçambique' || $nomePais === 'mocambique') {
+                            $dentro += $pais->total;
+                        } else {
+                            $fora += $pais->total;
+                        }
+                    }
+                @endphp
+
+                @if($porPais->isNotEmpty())
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-center">
+                            <span class="block text-2xl font-black text-rovumaBlue">{{ $dentro }}</span>
+                            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mt-1">Dentro</span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-center">
+                            <span class="block text-2xl font-black text-rovumaGold">{{ $fora }}</span>
+                            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mt-1">Fora</span>
+                        </div>
+                    </div>
+                @else
+                    <div class="text-xs text-gray-400 italic">Sem registos de país com os filtros atuais.</div>
+                @endif
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPT DE INICIALIZAÇÃO E ATUALIZAÇÃO REATIVA DOS GRÁFICOS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let chartNivel = null;
+        let chartGenero = null;
+
+        // Plugin simples para desenhar a percentagem dentro das fatias
+        const pluginPercentual = {
+            id: 'pluginPercentual',
+            afterDatasetsDraw(chart) {
+                const { ctx } = chart;
+                const dataset = chart.data.datasets[0];
+                const meta = chart.getDatasetMeta(0);
+
+                ctx.save();
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                meta.data.forEach((element, index) => {
+                    const valor = dataset.data[index];
+                    if (valor > 0) {
+                        const pos = element.tooltipPosition();
+                        ctx.fillText(valor + '%', pos.x, pos.y);
+                    }
+                });
+                ctx.restore();
+            }
+        };
+
+        function montarGraficos(dadosNivel, labelsGenero, valoresGenero) {
+            // 1. Gráfico de Nível de Formação (Percentual)
+            const ctxNivel = document.getElementById('chartNivel');
+            if (ctxNivel) {
+                if (chartNivel) chartNivel.destroy();
+
+                const totalNivel = dadosNivel.reduce((acc, val) => acc + Number(val || 0), 0);
+                const percentuaisNivel = dadosNivel.map(val =>
+                    totalNivel > 0 ? Number(((val / totalNivel) * 100).toFixed(1)) : 0
+                );
+
+                chartNivel = new Chart(ctxNivel, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Doutoramento', 'Mestrado', 'Pós-Doutoramento'],
+                        datasets: [{
+                            data: percentuaisNivel,
+                            backgroundColor: ['#002B49', '#D4AF37', '#64748B'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 11, weight: 'bold' } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const qtd = dadosNivel[context.dataIndex] ?? 0;
+                                        return ` ${context.label}: ${context.raw}% (${qtd} docentes)`;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '60%'
+                    },
+                    plugins: [pluginPercentual]
+                });
+            }
+
+            // 2. Gráfico por Género (Pizza)
+            const ctxGenero = document.getElementById('chartGenero');
+            if (ctxGenero) {
+                if (chartGenero) chartGenero.destroy();
+
+                chartGenero = new Chart(ctxGenero, {
+                    type: 'pie',
+                    data: {
+                        labels: labelsGenero,
+                        datasets: [{
+                            label: 'Docentes em Formação',
+                            data: valoresGenero,
+                            backgroundColor: ['#002B49', '#D4AF37', '#64748B'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 12, weight: 'bold' } }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Montagem inicial quando a página carrega
+        document.addEventListener('DOMContentLoaded', () => {
+            montarGraficos(
+                [{{ $doutoramento }}, {{ $mestrado }}, {{ $posDoutorado }}],
+                @json($porGenero->pluck('label')),
+                @json($porGenero->pluck('total'))
+            );
+        });
+
+        // Escuta o evento Livewire disparado quando os filtros mudam
+        document.addEventListener('livewire:init', () => {
+            Livewire.on('stats-updated', (event) => {
+                const dados = Array.isArray(event) ? event[0] : event;
+                montarGraficos(dados.niveis, dados.generosLabels, dados.generosValores);
+            });
+        });
+    </script>
 </div>

@@ -10,7 +10,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
-class OrganicUnitResource extends Resource
+class OrganicUnitResource extends BaseResource
 {
     protected static ?string $model = OrganicUnit::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
@@ -37,11 +37,19 @@ class OrganicUnitResource extends Resource
                             ->options([
                                 'reitoria' => 'Reitoria',
                                 'faculdade' => 'Faculdade',
-                                'extensao' => 'Extensão',
-                                'campus' => 'Campus',
+                                'centro_de_pesquisa' => 'Centro de Pesquisa',
+                                'instituto' => 'Instituto',
+                                'centro_de_formacao_tecnico_profissional' => 'Centro de Formação Técnico Profissional'
                             ])->required(),
 
-                        Forms\Components\TextInput::make('location')->required(),
+                        Forms\Components\Select::make('location')
+                            ->options([
+                                'Nampula' => 'Nampula',
+                                'Nacala' => 'Nacala',
+                                'Lichinga' => 'Lichinga',
+                                'Montepuez' => 'Montepuez',
+                                'Pemba' => 'Pemba'
+                            ])->required(),
                         
                         Forms\Components\TextInput::make('slug')
                             ->disabled()

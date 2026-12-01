@@ -22,7 +22,7 @@ use Filament\Tables\Columns\ImageColumn;
 use App\Models\Menu;
 use Filament\Forms\Components\Select;
 
-class PageResource extends Resource
+class PageResource extends BaseResource
 {
     protected static ?string $model = Page::class;
 

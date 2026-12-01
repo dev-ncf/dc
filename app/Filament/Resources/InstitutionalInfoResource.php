@@ -11,18 +11,18 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class InstitutionalInfoResource extends Resource
+class InstitutionalInfoResource extends BaseResource
 {
     protected static ?string $model = InstitutionalInfo::class;
     protected static ?string $navigationIcon = 'heroicon-o-building-library';
     protected static ?string $navigationGroup = 'Configuração do Portal';
-    protected static ?string $label = 'Identidade Institucional';
+    protected static ?string $label = 'Identidades Institucionais';
 
     public static function form(Form $form): Form
     {
         return $form->schema([
             Forms\Components\Section::make('Conteúdo Estratégico')
-                ->description('Defina a Missão, Visão ou Valores da Direção Científica.')
+                ->description('Defina a Missão, Visão ou Valores da Direcção Científica.')
                 ->schema([
                     Forms\Components\Select::make('type')
                         ->label('Tipo de Informação')

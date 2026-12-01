@@ -11,7 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class PublicationPolicyResource extends Resource
+class PublicationPolicyResource extends BaseResource
 {
     protected static ?string $model = PublicationPolicy::class;
     protected static ?string $navigationIcon = 'heroicon-o-document-duplicate';
@@ -57,8 +57,7 @@ class PublicationPolicyResource extends Resource
                             ->label('Documento Oficial (PDF)')
                             ->directory('publication-policies')
                             ->acceptedFileTypes(['application/pdf'])
-                            ->required(fn (string $operation): bool => $operation === 'create')
-                            ->dehydrateStateUsing(fn ($state, ?PublicationPolicy $record) => $state ?? $record?->document_file_path)
+                            ->required(fn(string $operation): bool => $operation === 'create')
                             ->columnSpanFull(),
 
                         Forms\Components\Toggle::make('is_active')

@@ -17,7 +17,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\IconColumn;
 
-class MenuResource extends Resource
+class MenuResource extends BaseResource
 {
     protected static ?string $model = Menu::class;
 

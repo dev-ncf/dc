@@ -10,14 +10,14 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class ResearcherResource extends Resource
+class ResearcherResource extends BaseResource
 {
     protected static ?string $model = Researcher::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
     protected static ?string $navigationGroup = 'Gestão Científica';
     protected static ?string $modelLabel = 'Investigador';
-    protected static ?string $pluralModelLabel = 'Investigadores / Docentes';
+    protected static ?string $pluralModelLabel = 'Investigadores';
 
     public static function form(Form $form): Form
     {

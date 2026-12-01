@@ -6,6 +6,7 @@ use App\Models\Publication;
 use App\Models\DocumentType;
 use App\Models\KnowledgeArea;
 use App\Models\OrganicUnit;
+use App\Services\GeoLocationService;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -27,6 +28,32 @@ class PublicationRepository extends Component
         if (in_array($propertyName, ['search', 'selectedType', 'selectedArea', 'selectedUnit', 'selectedYear'])) {
             $this->resetPage();
         }
+    }
+     public function downloadFile(Publication $publication)
+    {
+        if ($publication->visibility !== 'public' && !auth()->check()) {
+            return;
+        }
+
+        // 1. Captura IP e Localização
+        $ip = request()->ip();
+        $location = GeoLocationService::getLocation($ip);
+
+        // 2. Registra o download
+        $publication->accessLogs()->create([
+            'type'       => 'download',
+            'country'    => $location['country'],
+            'city'       => $location['city'],
+            'ip_address' => $ip,
+        ]);
+
+        // 3. Força o download nativo do Livewire
+        $filePath = public_path($publication->file_path);
+        if (file_exists($filePath)) {
+            return response()->download($filePath, $publication->title . '.pdf');
+        }
+
+        return Storage::disk('public')->download($publication->file_path, $publication->title . '.pdf');
     }
 
     public function render()

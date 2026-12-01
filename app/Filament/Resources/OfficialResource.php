@@ -11,12 +11,12 @@ use Filament\Tables;
 use Filament\Forms\Form;
 use Filament\Tables\Table;
 
-class OfficialResource extends Resource
+class OfficialResource extends BaseResource
 {
     protected static ?string $model = Official::class;
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
     protected static ?string $navigationGroup = 'Configuração do Portal';
-    protected static ?string $label = 'Responsável / Líder';
+    protected static ?string $label = 'Responsáveis';
 
     public static function form(Form $form): Form
     {

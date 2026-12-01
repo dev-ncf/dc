@@ -11,7 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class ExtensionProjectResource extends Resource
+class ExtensionProjectResource extends BaseResource
 {
     protected static ?string $model = ExtensionProject::class;
     protected static ?string $navigationIcon = 'heroicon-o-users'; // Ícone focado em comunidade/pessoas
@@ -24,11 +24,11 @@ class ExtensionProjectResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Grid::make(3)->schema([
-                    
+
                     // COLUNA DA ESQUERDA (WIZARD - 2 colunas)
                     Forms\Components\Group::make([
                         Forms\Components\Wizard::make([
-                            
+
                             // PASSO 1: IDENTIFICAÇÃO E PARCERIAS
                             Forms\Components\Wizard\Step::make('Identificação')
                                 ->icon('heroicon-o-identification')
@@ -37,7 +37,7 @@ class ExtensionProjectResource extends Resource
                                         ->label('Título do Projeto de Extensão')
                                         ->required()
                                         ->columnSpanFull(),
-                                        
+
                                     Forms\Components\Select::make('coordinator_id')
                                         ->label('Coordenador (Docente/Pesquisador)')
                                         ->relationship('coordinator', 'name')
@@ -80,8 +80,7 @@ class ExtensionProjectResource extends Resource
                                         ->label('Relatório / Proposta de Extensão (PDF)')
                                         ->directory('extension-projects/docs')
                                         ->acceptedFileTypes(['application/pdf'])
-                                        ->required(fn (string $operation): bool => $operation === 'create')
-                                        ->dehydrateStateUsing(fn ($state, ?ExtensionProject $record) => $state ?? $record?->project_file_path)
+                                        ->required(fn(string $operation): bool => $operation === 'create')
                                         ->columnSpanFull(),
                                 ]),
 
@@ -129,7 +128,7 @@ class ExtensionProjectResource extends Resource
 
                                 Forms\Components\Placeholder::make('created_at')
                                     ->label('Criado em')
-                                    ->content(fn ($record) => $record?->created_at?->format('d/m/Y H:i') ?? 'Agora'),
+                                    ->content(fn($record) => $record?->created_at?->format('d/m/Y H:i') ?? 'Agora'),
                             ])
                     ])->columnSpan(1),
                 ])
@@ -152,7 +151,7 @@ class ExtensionProjectResource extends Resource
 
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
                         'pending' => 'Pendente',
                         'approved' => 'Aprovado',
                         'in_execution' => 'Em Execução',
@@ -176,13 +175,13 @@ class ExtensionProjectResource extends Resource
             ->actions([
                 Tables\Actions\ActionGroup::make([
                     Tables\Actions\EditAction::make(),
-                    
+
                     Tables\Actions\Action::make('download')
                         ->label('Baixar Documento')
                         ->icon('heroicon-o-document-arrow-down')
-                        ->url(fn ($record) => asset($record->project_file_path))
+                        ->url(fn($record) => asset($record->project_file_path))
                         ->openUrlInNewTab()
-                        ->visible(fn ($record) => filled($record->project_file_path)),
+                        ->visible(fn($record) => filled($record->project_file_path)),
                 ]),
             ])
             ->filters([

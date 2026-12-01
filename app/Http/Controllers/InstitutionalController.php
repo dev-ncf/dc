@@ -30,8 +30,7 @@ class InstitutionalController extends Controller
 public function structure()
 {
     // Agrupamos os oficiais que não pertencem a uma faculdade pelo valor do sort_order
-    $centralLeadership = \App\Models\Official::whereNull('organic_unit_id')
-        ->where('is_active', true)
+    $centralLeadership = \App\Models\Official::where('is_active', true)
         ->orderBy('sort_order')
         ->get()
         ->groupBy('sort_order'); // O valor do sort_order define a linha
@@ -39,6 +38,7 @@ public function structure()
     $units = \App\Models\OrganicUnit::with(['officials' => function($q) {
         $q->where('is_active', true)->orderBy('sort_order');
     }])->get();
+    // dd($centralLeadership);
 
     return view('institutional.structure', compact('centralLeadership', 'units'));
 }   

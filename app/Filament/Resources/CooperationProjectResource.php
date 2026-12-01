@@ -10,7 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class CooperationProjectResource extends Resource
+class CooperationProjectResource extends BaseResource
 {
     protected static ?string $model = CooperationProject::class;
 
@@ -31,7 +31,7 @@ class CooperationProjectResource extends Resource
                             ->tabs([
 
                                 // ABA 1: IDENTIFICAÇÃO E PARCERIA
-                                Forms\Components\Tabs\Tab::make('1. Identificação e Parceria')
+                                Forms\Components\Tabs\Tab::make('Identificação e Parceria')
                                     ->icon('heroicon-o-identification')
                                     ->schema([
                                         Forms\Components\TextInput::make('title')
@@ -88,7 +88,7 @@ class CooperationProjectResource extends Resource
                                     ])->columns(2),
 
                                 // ABA 2: ENQUADRAMENTO E COORDENAÇÃO
-                                Forms\Components\Tabs\Tab::make('2. Coordenação e Enquadramento')
+                                Forms\Components\Tabs\Tab::make('Coordenação e Enquadramento')
                                     ->icon('heroicon-o-user-group')
                                     ->schema([
                                         Forms\Components\Select::make('coordinator_id')
@@ -128,7 +128,7 @@ class CooperationProjectResource extends Resource
                                     ])->columns(2),
 
                                 // ABA 3: FINANCIAMENTO E FICHEIRO
-                                Forms\Components\Tabs\Tab::make('3. Cronograma e Financiamento')
+                                Forms\Components\Tabs\Tab::make('Cronograma e Financiamento')
                                     ->icon('heroicon-o-banknotes')
                                     ->schema([
                                         Forms\Components\DatePicker::make('start_date')

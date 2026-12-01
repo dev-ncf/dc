@@ -11,7 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class InnovationProjectResource extends Resource
+class InnovationProjectResource extends BaseResource
 {
     protected static ?string $model = InnovationProject::class;
     protected static ?string $navigationIcon = 'heroicon-o-light-bulb';
@@ -24,11 +24,11 @@ class InnovationProjectResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Grid::make(3)->schema([
-                    
+
                     // COLUNA ESQUERDA (WIZARD)
                     Forms\Components\Group::make([
                         Forms\Components\Wizard::make([
-                            
+
                             // PASSO 1
                             Forms\Components\Wizard\Step::make('Identificação da Inovação')
                                 ->icon('heroicon-o-sparkles')
@@ -37,7 +37,7 @@ class InnovationProjectResource extends Resource
                                         ->label('Título da Inovação / Protótipo')
                                         ->required()
                                         ->columnSpanFull(),
-                                        
+
                                     Forms\Components\Select::make('inventor_id')
                                         ->label('Inventor / Criador Principal')
                                         ->relationship('inventor', 'name')
@@ -91,12 +91,12 @@ class InnovationProjectResource extends Resource
                                         ->label('Pitch Deck / Documentação Técnica (PDF)')
                                         ->directory('innovation-projects/docs')
                                         ->acceptedFileTypes(['application/pdf'])
-                                        ->required(fn (string $operation): bool => $operation === 'create')
-                                        ->dehydrateStateUsing(fn ($state, ?InnovationProject $record) => $state ?? $record?->project_file_path)
+                                        -> required(fn(string $operation): bool => $operation === 'create')
                                         ->columnSpanFull(),
                                 ]),
                         ])
                     ])->columnSpan(2),
+
 
                     // COLUNA DIREITA (ESTADO)
                     Forms\Components\Group::make([

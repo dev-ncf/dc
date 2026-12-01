@@ -12,7 +12,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
-class DocumentTypeResource extends Resource
+class DocumentTypeResource extends BaseResource
 {
     protected static ?string $model = DocumentType::class;
     protected static ?string $navigationIcon = 'heroicon-o-tag';

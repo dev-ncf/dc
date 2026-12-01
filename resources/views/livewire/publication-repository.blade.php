@@ -161,14 +161,22 @@
                                     DETALHES</a>
 
                                 @if ($pub->visibility === 'public')
-                                    <a href="{{ asset('' . $pub->file_path) }}" target="_blank"
-                                        class="flex items-center gap-2 bg-rovumaBlue text-white px-6 py-3 rounded-xl text-xs font-black hover:bg-rovumaGold hover:-translate-y-1 transition shadow-lg shadow-blue-900/20">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4">
+                                    <button type="button" wire:click="downloadFile({{ $pub->id }})"
+                                        wire:loading.attr="disabled"
+                                        class="flex items-center gap-2 bg-rovumaBlue text-white px-6 py-3 rounded-xl text-xs font-black hover:bg-rovumaGold hover:-translate-y-1 transition shadow-lg shadow-blue-900/20 disabled:opacity-50">
+
+                                        <!-- Ícone que vira 'carregando' ao clicar -->
+                                        <svg wire:loading.remove wire:target="downloadFile({{ $pub->id }})"
+                                            class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4">
                                             </path>
                                         </svg>
+                                        <span wire:loading wire:target="downloadFile({{ $pub->id }})"
+                                            class="animate-spin inline-block mr-1">⌛</span>
+
                                         ACEDER AO DOCUMENTO (PDF)
-                                    </a>
+                                    </button>
                                 @else
                                     <span class="flex items-center gap-2 text-gray-400 text-xs font-black uppercase">
                                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">

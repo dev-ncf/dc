@@ -62,7 +62,7 @@
             <div class="col-span-1 md:col-span-1">
                 <img src="{{ asset('images/logo-rovuma.png') }}" class="h-16 mb-4" alt="Universidade Rovuma">
                 <p class="text-sm text-gray-300">
-                    {{ __('Dedicação, Inovação e Excelência no Ensino Superior em Moçambique.') }}
+                    {{ __('Qualidade. Referência. Excelência') }}
                 </p>
             </div>
             

@@ -1,4 +1,14 @@
 <div>
+    @php
+        $order = [
+            'values' => 1,
+            'vision' => 2,
+            'mission' => 3,
+        ];
+
+        $orderedCards = collect($cards)->sortBy(fn ($item) => $order[$item->type] ?? 99);
+    @endphp
+
     <div class="py-16 bg-gray-50">
         <div class="max-w-7xl mx-auto px-4">
 
@@ -13,9 +23,9 @@
                 </p>
             </div>
 
-            <!-- Grade de Cards -->
+            <!-- Grade de Cards (Valores -> Visão -> Missão) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-                @foreach($cards as $info)
+                @foreach($orderedCards as $info)
                     <div class="group bg-white p-10 rounded-[2.5rem] shadow-xl shadow-blue-900/5 border border-gray-100 hover:border-rovumaGold transition-all duration-500 hover:-translate-y-2 flex flex-col">
 
                         <!-- Cabeçalho do Card (Ícone + Título centralizados) -->

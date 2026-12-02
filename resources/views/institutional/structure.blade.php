@@ -114,7 +114,7 @@
 
                                     <!-- CARGO / FUNÇÃO -->
                                     <div class="mt-auto pt-2 border-t border-gray-100 w-full">
-                                        <p class="text-gray-500 font-bold capitalize tracking-wider leading-snug break-words mt-1 {{ $roleSizeClasses }}">
+                                        <p class="text-gray-500 font-bold  tracking-wider leading-snug break-words mt-1 {{ $roleSizeClasses }}">
                                             {{ $leader->position }}
                                         </p>
                                     </div>

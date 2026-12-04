@@ -78,7 +78,8 @@ class DocenteEmFormacaoResource extends BaseResource
                             ->required(),
                         Forms\Components\TextInput::make('telefone')
                             ->label('23. Telefone')
-                            ->tel(),
+                            ->tel()
+                            ->required(),
                     ]),
 
                 Forms\Components\Section::make('Formação Actual')

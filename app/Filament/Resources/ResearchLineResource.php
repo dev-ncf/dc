@@ -30,8 +30,8 @@ class ResearchLineResource extends BaseResource
                         ->label('Nome da Linha')
                         ->required()
                         ->live(onBlur: true)
-                        ->afterStateUpdated(fn ($state, $set) => $set('slug', Str::slug($state))),
-                    
+                        ->afterStateUpdated(fn($state, $set) => $set('slug', Str::slug($state))),
+
                     Forms\Components\TextInput::make('slug')
                         ->disabled()
                         ->dehydrated()
@@ -39,12 +39,12 @@ class ResearchLineResource extends BaseResource
 
                     // 1. Faculdade / Unidade Orgânica
                     Forms\Components\Select::make('organic_unit_id')
-                        ->label('Faculdade Responsável')
+                        ->label('Unirdade Orgânica ')
                         ->relationship('organicUnit', 'name')
                         ->searchable()
                         ->preload()
                         ->live() // Necessário para atualizar o campo de cursos dinamicamente se desejar
-                        ->afterStateUpdated(fn (callable $set) => $set('course_id', null)) // Limpa o curso ao mudar de faculdade
+                        ->afterStateUpdated(fn(callable $set) => $set('course_id', null)) // Limpa o curso ao mudar de faculdade
                         ->required(),
 
                     // 2. Curso Associado (Novo)
@@ -62,7 +62,7 @@ class ResearchLineResource extends BaseResource
                         ->nullable() // Pode ser opcional caso a linha seja geral da faculdade
                         ->helperText('Selecione o curso a que esta linha pertence (opcional).'),
 
-                    Forms\Components\Textarea::make('description')
+                    Forms\Components\RichEditor::make('description')
                         ->label('Descrição e Objetivos da Linha')
                         ->required()
                         ->columnSpanFull(),
@@ -79,10 +79,10 @@ class ResearchLineResource extends BaseResource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')
-                    ->label('Linha de Pesquisa')
-                    ->searchable()
-                    ->sortable(),
+                Tables\Columns\TextColumn::make('organicUnit.sigla')
+                    ->label('Unidade Orgânica')
+                    ->badge()
+                    ->color('primary'),
 
                 Tables\Columns\TextColumn::make('course.name')
                     ->label('Curso')
@@ -90,11 +90,10 @@ class ResearchLineResource extends BaseResource
                     ->color('success')
                     ->searchable()
                     ->sortable(),
-
-                Tables\Columns\TextColumn::make('organicUnit.sigla')
-                    ->label('Faculdade')
-                    ->badge()
-                    ->color('primary'),
+                Tables\Columns\TextColumn::make('title')
+                    ->label('Linha de Pesquisa')
+                    ->searchable()
+                    ->sortable(),
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean()

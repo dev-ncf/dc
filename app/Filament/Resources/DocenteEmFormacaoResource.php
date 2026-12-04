@@ -50,8 +50,7 @@ class DocenteEmFormacaoResource extends BaseResource
                             ->label('4. Data de Nascimento')
                             ->required(),
                         Forms\Components\TextInput::make('bi_passaporte')
-                            ->label('N.º de Bilhete de Identidade / Passaporte')
-                            ->required(),
+                            ->label('N.º de Bilhete de Identidade / Passaporte'),
                         Forms\Components\Select::make('categoria')
                             ->label('5. Categoria')
                             ->options([
@@ -79,8 +78,7 @@ class DocenteEmFormacaoResource extends BaseResource
                             ->required(),
                         Forms\Components\TextInput::make('telefone')
                             ->label('23. Telefone')
-                            ->tel()
-                            ->required(),
+                            ->tel(),
                     ]),
 
                 Forms\Components\Section::make('Formação Actual')

@@ -14,7 +14,7 @@ class DocenteEmFormacao extends Model
     protected $table = 'docentes_em_formacao';
     protected $guarded = ['id'];
     protected $fillable = [
-        'nome',
+        'nome_completo',
         'bi_passaporte',
         'data_nascimento',
         'genero',

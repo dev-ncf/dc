@@ -24,6 +24,7 @@ class DocenteEmFormacao extends Model
         'provincia_estado',
         'pais_origem',
         'nivel_formacao',
+        'ano_ingresso',
         'ano_previsao_fim',
         'instituicao_origem',
         'curso_formacao',

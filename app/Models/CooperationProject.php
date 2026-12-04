@@ -23,7 +23,7 @@ class CooperationProject extends Model
 
     public function coordinator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'coordinator_id');
+        return $this->belongsTo(Researcher::class, 'coordinator_id');
     }
 
     public function organicUnit(): BelongsTo

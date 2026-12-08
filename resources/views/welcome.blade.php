@@ -266,6 +266,8 @@
 
     <!-- Componente Livewire de Cartões Institucionais -->
     <livewire:institutional-cards />
+    <livewire:academic-units-list />
+    <livewire:production-ranking />
 
     <!-- Últimas Notícias -->
     <section class="py-16 md:py-24 max-w-7xl mx-auto px-4">

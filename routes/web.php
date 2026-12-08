@@ -1,4 +1,5 @@
 <?php
+
 use App\Models\Post;
 use App\Models\Publication;
 use App\Models\OrganicUnit;
@@ -26,6 +27,7 @@ use App\Http\Controllers\CourseDetailController;
 use App\Livewire\DocentesEmFormacaoList;
 use Illuminate\Support\Facades\Session;
 use App\Livewire\CooperationProjectsList;
+use App\Livewire\OfficialDocumentsExplorer;
 use App\Livewire\RepositoryIndex;
 use App\Services\GeoLocationService;
 use Illuminate\Http\Request;
@@ -34,12 +36,13 @@ use Illuminate\Support\Facades\Storage;
 
 Route::get('/curso/{course}', [CourseDetailController::class, 'show'])->name('courses.show');
 
-Route::get('/politicas-publicacoes', PublicationPolicyExplorer::class)->name('publication.policies.index');
+
+Route::get('/documentos', OfficialDocumentsExplorer::class)->name('documentos.index');
 Route::get('/politicas-investigacao', PolicyExplorer::class)->name('policies.index');
 Route::get('/projectos-inovacao', InnovationExplorer::class);
 
 Route::get('/docentes-em-formacao', DocentesEmFormacaoList::class);
-Route::get('/inovacao/{id}', function($id) {
+Route::get('/inovacao/{id}', function ($id) {
     $project = \App\Models\InnovationProject::with(['inventor', 'knowledgeArea'])->findOrFail($id);
     return view('innovation-show', compact('project')); // Podes replicar o layout de detalhe adaptando para mercado e TRL
 });
@@ -48,7 +51,7 @@ Route::get('/projectos-extensao', ExtensionExplorer::class);
 Route::get('/projetos-cooperacao', CooperationProjectsList::class)
     ->name('public.cooperacao.projetos');
 Route::get('/extensao/submeter-proposta', ExtensionSubmission::class);
-Route::get('/extensao/{id}', function($id) {
+Route::get('/extensao/{id}', function ($id) {
     $project = \App\Models\ExtensionProject::with(['coordinator', 'knowledgeArea'])->findOrFail($id);
     return view('extension-show', compact('project'));
 });
@@ -248,22 +251,22 @@ Route::get('/admin/relatorio-executivo/imprimir', function (\Illuminate\Http\Req
     $unitId = $request->query('organic_unit_id');
 
     $publications = \App\Models\Publication::with(['documentType', 'collection', 'organicUnit'])
-        ->when($year, fn ($q) => $q->where('publication_year', $year))
-        ->when($unitId, fn ($q) => $q->where('organic_unit_id', $unitId))
+        ->when($year, fn($q) => $q->where('publication_year', $year))
+        ->when($unitId, fn($q) => $q->where('organic_unit_id', $unitId))
         ->get();
 
     $events = \App\Models\Event::with('organicUnit')
-        ->when($year, fn ($q) => $q->whereYear('start_date', $year))
-        ->when($unitId, fn ($q) => $q->where('organic_unit_id', $unitId))
+        ->when($year, fn($q) => $q->whereYear('start_date', $year))
+        ->when($unitId, fn($q) => $q->where('organic_unit_id', $unitId))
         ->get();
 
     $docentes = \App\Models\DocenteEmFormacao::with('organicUnit')
-        ->when($unitId, fn ($q) => $q->where('organic_unit_id', $unitId))
+        ->when($unitId, fn($q) => $q->where('organic_unit_id', $unitId))
         ->get();
 
     $relatorios = \App\Models\RelatorioProgresso::where('status', '!=', 'rascunho')
-        ->when($year, fn ($q) => $q->whereYear('periodo_fim', $year))
-        ->when($unitId, fn ($q) => $q->whereHas('docente', fn ($d) => $d->where('organic_unit_id', $unitId)))
+        ->when($year, fn($q) => $q->whereYear('periodo_fim', $year))
+        ->when($unitId, fn($q) => $q->whereHas('docente', fn($d) => $d->where('organic_unit_id', $unitId)))
         ->get();
 
     $unitName = $unitId ? (\App\Models\OrganicUnit::find($unitId)?->name ?? 'Unidade') : 'Todas as Unidades Orgânicas';

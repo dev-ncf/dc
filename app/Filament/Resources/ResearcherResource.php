@@ -14,7 +14,7 @@ class ResearcherResource extends BaseResource
     protected static ?string $model = Researcher::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
-    protected static ?string $navigationGroup = 'Gestão Científica';
+    protected static ?string $navigationGroup = 'PRODUÇÃO CIENTÍFICA';
     protected static ?string $modelLabel = 'Investigador';
     protected static ?string $pluralModelLabel = 'Investigadores';
 

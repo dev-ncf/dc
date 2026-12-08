@@ -17,9 +17,10 @@ class ResearchLineResource extends BaseResource
 {
     protected static ?string $model = ResearchLine::class;
     protected static ?string $navigationIcon = 'heroicon-o-beaker';
-    protected static ?string $navigationGroup = 'Produção Científica';
+    protected static ?string $navigationGroup = 'PRODUÇÃO CIENTÍFICA';
     protected static ?string $label = 'Linha de Pesquisa';
     protected static ?string $pluralLabel = 'Linhas de Pesquisa';
+    protected static ?int $navigationSort = 4;
 
     public static function form(Form $form): Form
     {

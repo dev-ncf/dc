@@ -23,7 +23,7 @@ class MenuResource extends BaseResource
 
     protected static ?string $navigationIcon = 'heroicon-o-list-bullet';
     
-    protected static ?string $navigationGroup = 'Configuração do Portal';
+    protected static ?string $navigationGroup = 'CONFIGURAÇÃO DO SISTEMA';
     
     protected static ?string $label = 'Menu Dinâmico';
 

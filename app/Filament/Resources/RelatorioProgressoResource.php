@@ -20,7 +20,7 @@ class RelatorioProgressoResource extends BaseResource
     protected static ?string $model = RelatorioProgressoAdmin::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-magnifying-glass';
-    protected static ?string $navigationGroup = 'Formação de Docentes';
+    protected static ?string $navigationGroup = 'FORMAÇÃO DE DOCENTES';
     protected static ?string $navigationLabel = 'Relatórios de Bolsistas';
     protected static ?string $modelLabel = 'Relatório de Progresso';
     protected static ?string $pluralModelLabel = 'Relatórios de Progresso';

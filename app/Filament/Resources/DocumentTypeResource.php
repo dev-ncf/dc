@@ -16,7 +16,7 @@ class DocumentTypeResource extends BaseResource
 {
     protected static ?string $model = DocumentType::class;
     protected static ?string $navigationIcon = 'heroicon-o-tag';
-    protected static ?string $navigationGroup = 'Configuração Académica';
+    protected static ?string $navigationGroup = 'CONFIGURAÇÃO DO SISTEMA';
     protected static ?string $label = 'Tipo de Documento';
 
     public static function form(Form $form): Form

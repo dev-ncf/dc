@@ -5,11 +5,7 @@
             <h1 class="text-2xl font-bold text-slate-900">
                 Ranking de Produção Científica, Eventos e Projectos
             </h1>
-            <p class="text-sm text-slate-600 mt-1">
-                Pontuação ponderada: <span class="font-medium text-slate-800">Projecto (5 pts)</span> ·
-                <span class="font-medium text-slate-800">Publicação (3 pts)</span> ·
-                <span class="font-medium text-slate-800">Evento (2 pts)</span>
-            </p>
+            
         </div>
 
         {{-- Seletor de Abas --}}
@@ -119,7 +115,6 @@
                             <span class="px-2.5 py-1 text-xs font-bold rounded-full {{ $style['pill'] }}">
                                 {{ $style['badge'] }}
                             </span>
-                            <span class="text-sm font-bold text-indigo-700">{{ $top['score'] }} pts</span>
                         </div>
                         <h3 class="mt-3 text-base font-bold text-slate-900 line-clamp-2">
                             {{ $top['name'] }}
@@ -174,17 +169,6 @@
                             wire:click="sort('projects')">
                             Projectos {!! $sortBy === 'projects' ? ($sortDirection === 'desc' ? '↓' : '↑') : '' !!}
                         </th>
-                        @if ($tab === 'units')
-                            <th class="px-4 py-3 text-center hidden lg:table-cell">Detalhe Projectos (Inv/Ext/Inov/Coop)
-                            </th>
-                        @endif
-                        <th class="px-4 py-3 text-center cursor-pointer hover:text-indigo-700"
-                            wire:click="sort('total')">
-                            Total {!! $sortBy === 'total' ? ($sortDirection === 'desc' ? '↓' : '↑') : '' !!}
-                        </th>
-                        <th class="px-4 py-3 text-right cursor-pointer hover:text-indigo-700"
-                            wire:click="sort('score')">
-                            Pontuação {!! $sortBy === 'score' ? ($sortDirection === 'desc' ? '↓' : '↑') : '' !!}
                         </th>
                     </tr>
                 </thead>
@@ -249,27 +233,10 @@
                                 </span>
                             </td>
 
-                            @if ($tab === 'units')
-                                <td class="px-4 py-3 text-center text-xs text-slate-500 hidden lg:table-cell">
-                                    {{ $row['research_projects'] }} /
-                                    {{ $row['extension_projects'] }} /
-                                    {{ $row['innovation_projects'] }} /
-                                    {{ $row['cooperation_projects'] }}
-                                </td>
-                            @endif
-
-                            <td class="px-4 py-3 text-center font-semibold text-slate-800">
-                                {{ $row['total'] }}
-                            </td>
-
-                            <td class="px-4 py-3 text-right font-bold text-indigo-700">
-                                {{ $row['score'] }} pts
-                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $tab === 'units' ? 8 : 7 }}"
-                                class="px-4 py-10 text-center text-slate-500">
+                            <td colspan="{{ $tab === 'units' ? 8 : 7 }}" class="px-4 py-10 text-center text-slate-500">
                                 Nenhum registo encontrado com os filtros seleccionados.
                             </td>
                         </tr>

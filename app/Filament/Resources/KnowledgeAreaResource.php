@@ -15,8 +15,9 @@ class KnowledgeAreaResource extends BaseResource
 {
     protected static ?string $model = KnowledgeArea::class;
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
-    protected static ?string $navigationGroup = 'Administração';
-    protected static ?string $label = 'Área de Conhecimento';
+    protected static ?string $navigationGroup = 'CONFIGURAÇÃO ACADEMICA';
+    protected static ?string $label = 'Área de Científica ';
+    protected static ?string $pluralLabel = 'Áreas de Científica ';
 
     public static function form(Form $form): Form
     {

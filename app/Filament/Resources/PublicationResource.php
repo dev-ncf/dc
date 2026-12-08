@@ -22,9 +22,10 @@ class PublicationResource extends BaseResource
     protected static ?string $model = Publication::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
-    protected static ?string $navigationGroup = 'Produção Científica';
+    protected static ?string $navigationGroup = 'PRODUÇÃO CIENTÍFICA';
     protected static ?string $label = 'Publicação';
-    protected static ?string $pluralLabel = 'Publicações e Obras';
+    protected static ?string $pluralLabel = 'Publicações';
+    protected static ?int $navigationSort = 5;
 
     /**
      * Auxiliar para identificar o nome da colecção selecionada

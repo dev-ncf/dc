@@ -14,7 +14,7 @@ class OrganicUnitResource extends BaseResource
 {
     protected static ?string $model = OrganicUnit::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-    protected static ?string $navigationGroup = 'Administração';
+    protected static ?string $navigationGroup = 'CONFIGURAÇÃO ACADEMICA';
     protected static ?string $label = 'Unidade Orgânica';
 
     public static function form(Form $form): Form

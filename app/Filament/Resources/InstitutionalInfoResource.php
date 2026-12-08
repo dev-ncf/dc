@@ -15,7 +15,7 @@ class InstitutionalInfoResource extends BaseResource
 {
     protected static ?string $model = InstitutionalInfo::class;
     protected static ?string $navigationIcon = 'heroicon-o-building-library';
-    protected static ?string $navigationGroup = 'Configuração do Portal';
+    protected static ?string $navigationGroup = 'CONFIGURAÇÃO DO SISTEMA';
     protected static ?string $label = 'Identidades Institucionais';
 
     public static function form(Form $form): Form

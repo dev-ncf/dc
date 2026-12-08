@@ -6,18 +6,21 @@ use App\Filament\Resources\CooperationProjectResource\Pages;
 use App\Models\CooperationProject;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Resource;
+use Filament\Forms\Get;
+use Filament\Forms\Set;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Storage;
 
 class CooperationProjectResource extends BaseResource
 {
     protected static ?string $model = CooperationProject::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-globe-alt';
-    protected static ?string $navigationGroup = 'Produção Científica';
-    protected static ?string $label = 'Projeto de Cooperação';
-    protected static ?string $pluralLabel = 'Projetos de Cooperação';
+    protected static ?string $navigationGroup = 'PRODUÇÃO CIENTÍFICA';
+    protected static ?string $label = 'Projecto de Cooperação';
+    protected static ?string $pluralLabel = 'Projectos de Cooperação';
+    protected static ?int $navigationSort = 3;
 
     public static function form(Form $form): Form
     {
@@ -91,20 +94,27 @@ class CooperationProjectResource extends BaseResource
                                 Forms\Components\Tabs\Tab::make('Coordenação e Enquadramento')
                                     ->icon('heroicon-o-user-group')
                                     ->schema([
-                                        Forms\Components\Select::make('coordinator_id')
-                                            ->label('Coordenador / Ponto Focal UniRovuma')
-                                            ->relationship('coordinator', 'name')
+                                        // Múltiplos Coordenadores
+                                        Forms\Components\Select::make('coordinators')
+                                            ->label('Coordenadores / Pontos Focais UniRovuma')
+                                            ->relationship('coordinators', 'name')
+                                            ->multiple()
                                             ->searchable()
                                             ->preload()
-                                            ->required(),
+                                            ->required()
+                                            ->helperText('Pode seleccionar um ou mais coordenadores/investigadores.')
+                                            ->columnSpanFull(),
 
-                                        Forms\Components\Select::make('organic_unit_id')
-                                            ->label('Faculdade / Extensão Beneficiária')
-                                            ->relationship('organicUnit', 'name')
+                                        // Múltiplas Unidades Orgânicas
+                                        Forms\Components\Select::make('organicUnits')
+                                            ->label('Faculdades / Unidades Orgânicas Beneficiárias')
+                                            ->relationship('organicUnits', 'name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->name} ({$record->sigla})")
+                                            ->multiple()
                                             ->searchable()
                                             ->preload()
-                                            ->nullable(),
+                                            ->helperText('Pode seleccionar várias unidades orgânicas envolvidas no projecto.')
+                                            ->columnSpanFull(),
 
                                         Forms\Components\TextInput::make('external_coordinator_name')
                                             ->label('Coordenador na Instituição Parceira')
@@ -114,20 +124,22 @@ class CooperationProjectResource extends BaseResource
                                             ->label('E-mail do Coordenador Externo')
                                             ->email(),
 
+                                        // Campos de Objectivos opcionais
                                         Forms\Components\Textarea::make('abstract')
-                                            ->label('Resumo e Objetivos do Projeto')
+                                            ->label('Resumo e Objetivos do Projeto (Opcional)')
                                             ->rows(4)
-                                            ->required()
+                                            ->nullable()
                                             ->columnSpanFull(),
 
                                         Forms\Components\Textarea::make('expected_results')
-                                            ->label('Resultados e Entregáveis Esperados')
+                                            ->label('Resultados e Entregáveis Esperados (Opcional)')
                                             ->placeholder('Ex: Publicação de 3 artigos conjuntos, intercâmbio de 2 docentes, instalação de equipamento laboratorial...')
                                             ->rows(3)
+                                            ->nullable()
                                             ->columnSpanFull(),
                                     ])->columns(2),
 
-                                // ABA 3: FINANCIAMENTO E FICHEIRO
+                                // ABA 3: CRONOGRAMA E FINANCIAMENTO
                                 Forms\Components\Tabs\Tab::make('Cronograma e Financiamento')
                                     ->icon('heroicon-o-banknotes')
                                     ->schema([
@@ -137,29 +149,59 @@ class CooperationProjectResource extends BaseResource
                                         Forms\Components\DatePicker::make('end_date')
                                             ->label('Data de Término Prevista'),
 
-                                        Forms\Components\TextInput::make('funding_agency')
-                                            ->label('Agência / Entidade Financiadora')
-                                            ->placeholder('Ex: Erasmus+, DAAD, FNI, Embaixada da França')
+                                        // Pergunta obrigatória antes de preencher os dados de financiamento
+                                        Forms\Components\Radio::make('is_funded')
+                                            ->label('O projecto foi financiado?')
+                                            ->options([
+                                                1 => 'Sim, possui financiamento',
+                                                0 => 'Não possui financiamento',
+                                            ])
+                                            ->inline()
+                                            ->default(0)
+                                            ->required()
+                                            ->live()
+                                            ->afterStateUpdated(function ($state, Set $set) {
+                                                if (!(bool) $state) {
+                                                    $set('funding_agency', null);
+                                                    $set('budget', null);
+                                                }
+                                            })
                                             ->columnSpanFull(),
 
-                                        Forms\Components\TextInput::make('budget')
-                                            ->label('Orçamento Global')
-                                            ->numeric(),
+                                        // Dados relacionados ao financiamento (visíveis apenas se is_funded = true)
+                                        Forms\Components\Section::make('Detalhes do Financiamento')
+                                            ->schema([
+                                                Forms\Components\TextInput::make('funding_agency')
+                                                    ->label('Agência / Entidade Financiadora')
+                                                    ->placeholder('Ex: Erasmus+, DAAD, FNI, Embaixada da França')
+                                                    ->required(fn (Get $get): bool => (bool) $get('is_funded'))
+                                                    ->columnSpanFull(),
 
-                                        Forms\Components\Select::make('currency')
-                                            ->label('Moeda')
-                                            ->options([
-                                                'MZN' => 'MZN (Metical)',
-                                                'USD' => 'USD (Dólar)',
-                                                'EUR' => 'EUR (Euro)',
+                                                Forms\Components\TextInput::make('budget')
+                                                    ->label('Orçamento Global')
+                                                    ->numeric()
+                                                    ->minValue(0),
+
+                                                Forms\Components\Select::make('currency')
+                                                    ->label('Moeda')
+                                                    ->options([
+                                                        'MZN' => 'MZN (Metical)',
+                                                        'USD' => 'USD (Dólar)',
+                                                        'EUR' => 'EUR (Euro)',
+                                                    ])
+                                                    ->default('MZN'),
                                             ])
-                                            ->default('MZN'),
+                                            ->columns(2)
+                                            ->visible(fn (Get $get): bool => (bool) $get('is_funded'))
+                                            ->columnSpanFull(),
 
                                         Forms\Components\FileUpload::make('document_path')
-                                            ->label('Documento da Proposta / Acordo de Financiamento (PDF)')
+                                            ->label('Documento da Proposta / Acordo (PDF)')
                                             ->directory('cooperation-projects/docs')
                                             ->acceptedFileTypes(['application/pdf'])
                                             ->maxSize(20480)
+                                            ->openable()
+                                            ->downloadable()
                                             ->columnSpanFull(),
                                     ])->columns(2),
 
@@ -215,15 +257,27 @@ class CooperationProjectResource extends BaseResource
                     ->description(fn (CooperationProject $record) => "{$record->partner_country} ({$record->scope})")
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('coordinator.name')
-                    ->label('Ponto Focal UniRovuma')
+                Tables\Columns\TextColumn::make('coordinators.name')
+                    ->label('Coordenadores UniRovuma')
+                    ->badge()
+                    ->color('gray')
+                    ->limitList(2)
+                    ->expandableLimitedList()
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('organicUnit.sigla')
-                    ->label('Unidade')
+                Tables\Columns\TextColumn::make('organicUnits.sigla')
+                    ->label('Unidades')
                     ->badge()
                     ->color('info')
-                    ->default('UniRovuma'),
+                    ->placeholder('UniRovuma'),
+
+                Tables\Columns\IconColumn::make('is_funded')
+                    ->label('Financiado')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-banknotes')
+                    ->falseIcon('heroicon-o-minus-circle')
+                    ->trueColor('success')
+                    ->falseColor('gray'),
 
                 Tables\Columns\TextColumn::make('modality')
                     ->label('Modalidade')
@@ -265,6 +319,9 @@ class CooperationProjectResource extends BaseResource
                         'proposal' => 'Em Negociação',
                     ]),
 
+                Tables\Filters\TernaryFilter::make('is_funded')
+                    ->label('Financiado'),
+
                 Tables\Filters\SelectFilter::make('scope')
                     ->label('Âmbito')
                     ->options([
@@ -275,9 +332,10 @@ class CooperationProjectResource extends BaseResource
                         'Multilateral / Consórcio' => 'Multilateral / Consórcio',
                     ]),
 
-                Tables\Filters\SelectFilter::make('organic_unit_id')
-                    ->relationship('organicUnit', 'sigla')
-                    ->label('Unidade Orgânica'),
+                Tables\Filters\SelectFilter::make('organicUnits')
+                    ->relationship('organicUnits', 'sigla')
+                    ->multiple()
+                    ->label('Unidades Orgânicas'),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -286,7 +344,7 @@ class CooperationProjectResource extends BaseResource
                 Tables\Actions\Action::make('download_doc')
                     ->label('Baixar PDF')
                     ->icon('heroicon-o-document-arrow-down')
-                    ->url(fn (CooperationProject $record) => asset($record->document_path))
+                    ->url(fn (CooperationProject $record) => Storage::url($record->document_path))
                     ->openUrlInNewTab()
                     ->visible(fn (CooperationProject $record) => filled($record->document_path)),
             ]);

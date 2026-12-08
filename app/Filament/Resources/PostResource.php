@@ -17,7 +17,7 @@ class PostResource extends BaseResource
 {
     protected static ?string $model = Post::class;
     protected static ?string $navigationIcon = 'heroicon-o-megaphone';
-    protected static ?string $navigationGroup = 'Portal Institucional';
+    protected static ?string $navigationGroup = 'PORTAL INSTITUCIONAL';
     protected static ?string $label = 'Notícia/Edital';
 
     public static function form(Form $form): Form

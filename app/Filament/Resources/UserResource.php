@@ -15,7 +15,7 @@ class UserResource extends BaseResource
 {
     protected static ?string $model = User::class;
     protected static ?string $navigationIcon = 'heroicon-o-users';
-    protected static ?string $navigationGroup = 'Controle de Acesso';
+    protected static ?string $navigationGroup = 'CONTROLE DE ACESSO';
 
     public static function form(Form $form): Form
     {

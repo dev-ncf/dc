@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class CooperationProject extends Model
 {
@@ -18,8 +19,23 @@ class CooperationProject extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'budget' => 'decimal:2',
+        'is_funded' => 'boolean',
         'is_public' => 'boolean',
     ];
+
+    // Múltiplos coordenadores (tabela pivot: cooperation_project_researcher)
+    public function coordinators(): BelongsToMany
+    {
+        return $this->belongsToMany(Researcher::class, 'cooperation_project_researcher')
+            ->withTimestamps();
+    }
+
+    // Múltiplas unidades orgânicas (tabela pivot: cooperation_project_organic_unit)
+    public function organicUnits(): BelongsToMany
+    {
+        return $this->belongsToMany(OrganicUnit::class, 'cooperation_project_organic_unit')
+            ->withTimestamps();
+    }
 
     public function coordinator(): BelongsTo
     {

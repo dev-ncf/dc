@@ -18,7 +18,7 @@ class DocenteEmFormacaoResource extends BaseResource
     protected static ?string $model = DocenteEmFormacao::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
-    protected static ?string $navigationGroup = 'Formação de Docentes';
+    protected static ?string $navigationGroup = 'FORMAÇÃO DE DOCENTES';
     protected static ?string $navigationLabel = 'Lista de Docentes em Formação';
     protected static ?string $modelLabel = 'Lista de Docentes em Formação';
     protected static ?string $pluralModelLabel = 'Lista de Docentes em Formação';

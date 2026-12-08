@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class ExtensionProject extends Model
 {
@@ -21,6 +22,7 @@ class ExtensionProject extends Model
         'project_file_path',
         'start_date',
         'end_date',
+        'is_funded',
         'requested_budget',
         'funding_source',
         'status',
@@ -30,14 +32,29 @@ class ExtensionProject extends Model
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
+        'is_funded' => 'boolean',
         'requested_budget' => 'decimal:2',
         'is_public' => 'boolean',
     ];
 
-    // Relação com o Coordenador (geralmente tabela Users ou Researchers)
+    // Múltiplos coordenadores (tabela researchers)
+    public function coordinators(): BelongsToMany
+    {
+        return $this->belongsToMany(Researcher::class, 'extension_project_coordinator', 'extension_project_id', 'researcher_id')
+            ->withTimestamps();
+    }
+
+    // Múltiplas unidades orgânicas
+    public function organicUnits(): BelongsToMany
+    {
+        return $this->belongsToMany(OrganicUnit::class, 'extension_project_organic_unit', 'extension_project_id', 'organic_unit_id')
+            ->withTimestamps();
+    }
+
+    // Coordenador único legado (agora também aponta para Researcher)
     public function coordinator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'coordinator_id');
+        return $this->belongsTo(Researcher::class, 'coordinator_id');
     }
 
     // Relação com a Área Científica

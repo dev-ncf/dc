@@ -17,7 +17,7 @@ class EventResource extends BaseResource
 {
     protected static ?string $model = Event::class;
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
-    protected static ?string $navigationGroup = 'Portal Institucional';
+    protected static ?string $navigationGroup = 'PORTAL INSTITUCIONAL';
     protected static ?string $label = 'Evento Científico';
     protected static ?string $pluralLabel = 'Eventos Científicos';
 

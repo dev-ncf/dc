@@ -11,10 +11,7 @@
                     <p class="text-rovumaGold font-bold mt-2 border-l-4 border-rovumaGold pl-4">Ciência ativa
                         impulsionando o desenvolvimento regional</p>
                 </div>
-                <a href="/projectos/submeter-proposta"
-                    class="bg-rovumaBlue text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-rovumaGold transition shadow-xl">
-                    Submeter Nova Proposta
-                </a>
+                
             </div>
 
             <!-- BARRA DE FILTROS AVANÇADOS -->
@@ -76,10 +73,7 @@
                         </h3>
 
                         <div class="mt-6 flex items-center gap-3">
-                            <div
-                                class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-rovumaBlue text-xs border-2 border-white shadow-sm">
-                                {{ substr($project->coordinator->name, 0, 1) }}
-                            </div>
+                            
                             <div class="flex flex-col">
                                 <span
                                     class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Coordenador</span>

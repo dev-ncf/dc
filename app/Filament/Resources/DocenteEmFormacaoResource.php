@@ -20,8 +20,8 @@ class DocenteEmFormacaoResource extends BaseResource
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
     protected static ?string $navigationGroup = 'FORMAÇÃO DE DOCENTES';
     protected static ?string $navigationLabel = 'Lista de Docentes em Formação';
-    protected static ?string $modelLabel = 'Lista de Docentes em Formação';
-    protected static ?string $pluralModelLabel = 'Lista de Docentes em Formação';
+    protected static ?string $modelLabel = 'Docentes em Formação';
+    protected static ?string $pluralModelLabel = 'Docentes em Formação';
 
     public static function form(Form $form): Form
     {

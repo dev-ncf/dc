@@ -104,7 +104,6 @@ class ExtensionProjectResource extends BaseResource
                                         ->acceptedFileTypes(['application/pdf'])
                                         ->openable()
                                         ->downloadable()
-                                        ->required(fn (string $operation): bool => $operation === 'create')
                                         ->columnSpanFull(),
                                 ]),
 

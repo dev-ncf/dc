@@ -1,3 +1,25 @@
+@php
+    $isCenter = $activeCommunity
+        && preg_match('/\bcentros?\b/', \Illuminate\Support\Str::ascii(\Illuminate\Support\Str::lower(trim($activeCommunity->name ?? ''))));
+
+    if ($isCenter) {
+        $subCommunities = $subCommunities->reject(function ($sub) {
+            $subName = \Illuminate\Support\Str::ascii(\Illuminate\Support\Str::lower(trim($sub->name ?? '')));
+
+            return str_contains($subName, 'trabalhos de conclusao')
+                || str_contains($subName, 'trabalho de conclusao');
+        })->values();
+
+        if ($activeSubCommunity) {
+            $activeSubName = \Illuminate\Support\Str::ascii(\Illuminate\Support\Str::lower(trim($activeSubCommunity->name ?? '')));
+
+            if (str_contains($activeSubName, 'trabalhos de conclusao') || str_contains($activeSubName, 'trabalho de conclusao')) {
+                $activeSubCommunity = null;
+            }
+        }
+    }
+@endphp
+
 <div>
     <div class="min-h-screen bg-gray-50 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -83,7 +105,7 @@
                                     </button>
                                 @endforeach
                             </div>
-                        @elseif ($activeCommunity->has_subcommunities && !$activeSubCommunity)
+                        @elseif ($subCommunities->isNotEmpty() && !$activeSubCommunity)
                             <!-- NÍVEL 2: SUB-COMUNIDADES -->
                             <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
                                 Sub-comunidades de {{ $activeCommunity->name }}
@@ -230,7 +252,7 @@
                                     <svg class="w-10 h-10 text-rovumaBlue group-hover:text-white transition-colors"
                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 2 0 01.707.293l5.414 5.414a1 2 0 01.293.707V19a2 2 0 01-2 2z">
+                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                                         </path>
                                     </svg>
                                 </div>

@@ -123,8 +123,7 @@ class DocenteEmFormacaoResource extends BaseResource
                             ->label('14. País')
                             ->required(),
                         Forms\Components\TextInput::make('cidade')
-                            ->label('15. Cidade')
-                            ->required(),
+                            ->label('15. Cidade'),
                         Forms\Components\TextInput::make('ano_inicio')
                             ->label('16. Ano de Início')
                             ->numeric()

@@ -19,7 +19,13 @@ class Researcher extends Model
         'training_university',
         'course',
         'training_country',
-        'orcid'
+        'orcid',
+        'status',
+        'submitted_via_link',
+    ];
+    protected $casts = [
+        'thesis_defense_date' => 'date',
+        'submitted_via_link' => 'boolean',
     ];
 
     public function researchLines()

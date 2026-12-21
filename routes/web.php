@@ -33,8 +33,21 @@ use App\Services\GeoLocationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Livewire\PublicResearcherForm;
 
 Route::get('/curso/{course}', [CourseDetailController::class, 'show'])->name('courses.show');
+
+
+
+// Link colectivo (com validade e assinatura digital)
+Route::get('/investigador/registo', PublicResearcherForm::class)
+    ->name('researchers.public-register')
+    ->middleware('signed');
+
+// Link individual para um professor específico actualizar os seus dados
+Route::get('/investigador/actualizar/{researcher}', PublicResearcherForm::class)
+    ->name('researchers.public-edit')
+    ->middleware('signed');
 
 
 Route::get('/documentos', OfficialDocumentsExplorer::class)->name('documentos.index');

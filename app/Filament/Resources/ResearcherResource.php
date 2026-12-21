@@ -6,8 +6,11 @@ use App\Filament\Resources\ResearcherResource\Pages;
 use App\Models\Researcher;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\HtmlString;
 
 class ResearcherResource extends BaseResource
 {
@@ -75,7 +78,7 @@ class ResearcherResource extends BaseResource
                             ->preload(),
                     ])->columns(2),
 
-                Forms\Components\Section::make('Formação Académica ')
+                Forms\Components\Section::make('Formação Académica')
                     ->schema([
                         Forms\Components\TextInput::make('thesis_defense_date')
                             ->label('Data de Defesa da Tese')
@@ -115,6 +118,19 @@ class ResearcherResource extends BaseResource
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nome Completo')
                     ->searchable()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('status')
+                    ->label('Estado')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state) => match ($state) {
+                        'pending' => 'Pendente',
+                        default => 'Aprovado',
+                    })
+                    ->color(fn (?string $state) => match ($state) {
+                        'pending' => 'warning',
+                        default => 'success',
+                    })
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('organicUnit.name')
@@ -174,6 +190,13 @@ class ResearcherResource extends BaseResource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('status')
+                    ->label('Estado')
+                    ->options([
+                        'approved' => 'Aprovado',
+                        'pending' => 'Pendente de Revisão',
+                    ]),
+
                 Tables\Filters\SelectFilter::make('organic_unit_id')
                     ->label('Unidade Orgânica')
                     ->relationship('organicUnit', 'name')
@@ -187,6 +210,51 @@ class ResearcherResource extends BaseResource
                     ->preload(),
             ])
             ->actions([
+                Tables\Actions\Action::make('approve')
+                    ->label('Aprovar')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->visible(fn (Researcher $record) => $record->status === 'pending')
+                    ->requiresConfirmation()
+                    ->action(function (Researcher $record): void {
+                        $record->update(['status' => 'approved']);
+
+                        Notification::make()
+                            ->title('Investigador aprovado com sucesso!')
+                            ->success()
+                            ->send();
+                    }),
+
+                Tables\Actions\Action::make('personalLink')
+                    ->label('Link Pessoal')
+                    ->icon('heroicon-o-link')
+                    ->color('info')
+                    ->modalHeading(fn (Researcher $record) => "Link de Actualização — {$record->name}")
+                    ->modalDescription('Envie este link privado ao professor (válido por 15 dias) para que ele complete ou actualize os seus dados.')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Fechar')
+                    ->modalContent(function (Researcher $record): HtmlString {
+                        $url = URL::temporarySignedRoute(
+                            'researchers.public-edit',
+                            now()->addDays(15),
+                            ['researcher' => $record->id]
+                        );
+
+                        $escapedUrl = e($url);
+
+                        return new HtmlString("
+                            <div style='display:flex; gap:8px; align-items:center; margin-top:8px;'>
+                                <input id='personal-link-{$record->id}' type='text' readonly value='{$escapedUrl}'
+                                    style='width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#f9fafb;' />
+                                <button type='button'
+                                    onclick=\"navigator.clipboard.writeText(document.getElementById('personal-link-{$record->id}').value); this.innerText='Copiado!'; setTimeout(() => this.innerText='Copiar', 2000);\"
+                                    style='padding:8px 14px; background:#0284c7; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer; white-space:nowrap;'>
+                                    Copiar
+                                </button>
+                            </div>
+                        ");
+                    }),
+
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])

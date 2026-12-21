@@ -23,13 +23,57 @@ class Course extends Model
         'finalized_at',
         'finalization_notes',
         'organic_unit_id',
+        'has_approved_curriculum',
+        'curriculum_approval_ref',
+        'curriculum_plan_file',
+        'has_postgrad_regulation',
+        'regulation_file',
+        'coordinator_name',
+        'coordination_functioning',
+        'scientific_committee_active',
+        'academic_calendar_compliance',
+        'governance_notes',
+        'teachers_male',
+        'teachers_female',
+        'teachers_phd',
+        'teachers_masters',
+        'teachers_other_qualifications',
+        'teachers_full_time',
+        'teachers_part_time',
+        'teachers_with_research',
+        'research_experience_notes',
+        'students_male',
+        'students_female',
+        'students_foreign',
+        'pass_rate',
+        'dropout_rate',
+        'retention_rate',
+        'supervisor_monitoring_status',
+        'academic_support_mechanisms',
+        'student_monitoring_notes',
+        'supervisor_assignment_criteria',
+        'active_supervisors_count',
+        'max_students_per_supervisor',
+        'has_work_plans_and_schedules',
+        'defenses_completed_count',
+        'defense_evaluation_procedures',
     ];
 
     protected $casts = [
         'is_manual_status' => 'boolean',
         'ponto_situacao_updated_at' => 'datetime',
         'finalized_at' => 'datetime',
+        'has_approved_curriculum' => 'boolean',
+        'has_postgrad_regulation' => 'boolean',
+        'scientific_committee_active' => 'boolean',
+        'academic_support_mechanisms' => 'array',
+        'pass_rate' => 'decimal:2',
+        'dropout_rate' => 'decimal:2',
+        'retention_rate' => 'decimal:2',
     ];
+
+    // Accessors úteis para a tabela e relatórios:
+
 
     public const STATUS_LABELS = [
         'por_iniciar' => 'Por Iniciar',
@@ -48,6 +92,24 @@ class Course extends Model
         'suspenso'    => 'gray',
         'cancelado'   => 'danger',
     ];
+    public function getTotalTeachersAttribute(): int
+    {
+        return (int) $this->teachers_male + (int) $this->teachers_female;
+    }
+
+    public function getTotalStudentsAttribute(): int
+    {
+        return (int) $this->students_male + (int) $this->students_female;
+    }
+
+    public function getStudentSupervisorRatioAttribute(): ?float
+    {
+        if ((int) $this->active_supervisors_count <= 0) {
+            return null;
+        }
+
+        return round($this->total_students / $this->active_supervisors_count, 1);
+    }
 
     protected static function booted(): void
     {
